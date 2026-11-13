@@ -1,9 +1,248 @@
-% ==========================================
+% ============================================================================================
 % BAB IV DESAIN KONSEP SOLUSI
-% ==========================================
+% Bab ini berisi model konseptual solusi, perbandingannya dengan kondisi saat ini
+% (Gambar III.1), serta rancangan komponen pipeline penelitian.
+% ============================================================================================
+\cleardoublepage
 \chapter{DESAIN KONSEP SOLUSI}
 \label{chap:desain-konsep-solusi}
-Ilustrasikan desain konsep solusi dalam bentuk model konseptual dan penjelasan secara ringkas, 
-beserta perbedaannya dengan sistem saat ini. Ilustrasi harus dapat dibandingkan (\textit{before} and \textit{after}). 
-Karena masih berupa proposal, bab ini hanya berisi gambar desain konsep solusi tersebut dan 
-penjelasan perbandingannya dengan gambar sistem yang ada saat ini (yang tergambar di awal Bab \ref{chap:analisis-masalah}).
+
+Bab ini menggambarkan desain konsep solusi berdasarkan komponen yang dipilih pada Tabel~\ref{tab:ringkasan-solusi}. Pembahasan dimulai dari model konseptual \emph{pipeline} penelitian, kemudian membandingkannya dengan kondisi penelitian saat ini yang ditunjukkan pada Gambar~\ref{fig:model-konseptual}. Bagian berikutnya menjelaskan rancangan setiap komponen secara ringkas, mulai dari pembentukan sampel, pelabelan jenis peristiwa, dan perhitungan CAR sampai rancangan eksperimen. Teori yang mendasari setiap komponen sudah dibahas pada Bab~\ref{chap:studi-literatur}, sehingga bab ini hanya merujuk persamaan yang relevan.
+
+\section{Model Konseptual Solusi}
+\label{sec:model-konseptual-solusi}
+
+Model konseptual solusi ditunjukkan pada Gambar~\ref{fig:model-konseptual-solusi}. \emph{Pipeline} penelitian terdiri atas dua jalur yang bertemu pada tahap pemodelan. Jalur pertama mengolah berita menjadi fitur. Berita dari tiga portal dibersihkan, dideteksi emitennya, ditentukan hari peristiwanya, lalu disaring berdasarkan konstituen IDX80 pada tanggal berita. Setiap pasangan berita dan emiten kemudian diberi label jenis peristiwa oleh IndoBERT serta dilengkapi fitur berita lainnya dan fitur kondisi pasar sampai H-1. Jalur kedua mengolah data harga menjadi target. \emph{Abnormal return} dihitung dengan model dua faktor, kemudian dijumlahkan menjadi $CAR[0,+1]$ yang berperan sebagai kunci jawaban untuk pelatihan dan evaluasi.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{tikzpicture}[
+      kotak/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.8cm, font=\small},
+      baru/.style={draw, very thick, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.8cm, font=\small, fill=gray!12},
+      panah/.style={->, thick},
+      ket/.style={font=\scriptsize, fill=white, inner sep=1pt}
+    ]
+    % Jalur fitur
+    \node[font=\small\bfseries, anchor=west] at (-1.5,1.2) {Jalur fitur};
+    \node[kotak] (a1) at (0,0) {Berita\\berbahasa Indonesia};
+    \node[kotak] (a2) at (3.5,0) {Deteksi emiten,\\H0, dan IDX80};
+    \node[baru]  (a3) at (7.0,0) {(1) Jenis\\peristiwa dan\\fitur berita};
+    \node[kotak] (b1) at (0,-2.4) {Harga emiten,\\IHSG, dan sektor};
+    \node[kotak] (b2) at (3.5,-2.4) {Fitur pasar\\sampai H-1};
+    % Pemodelan
+    \node[baru]  (m)  at (10.5,-1.2) {(3) Prediksi CAR\\dengan empat\\model regresi};
+    % Jalur target
+    \node[font=\small\bfseries, anchor=west] at (0.2,-3.7) {Jalur target};
+    \node[baru]  (c2) at (3.5,-4.9) {(2) AR dengan\\model dua faktor};
+    \node[kotak] (c3) at (7.0,-4.9) {$CAR[0,+1]$\\aktual};
+    \node[baru]  (e)  at (10.5,-4.9) {(4) Evaluasi\\model dan\\metode XAI};
+    % Panah
+    \draw[panah] (a1) -- (a2);
+    \draw[panah] (a2) -- (a3);
+    \draw[panah] (a2) -- node[ket, right] {H0} (b2);
+    \draw[panah] (b1) -- (b2);
+    \draw[panah] (a3.east) -- (m.north west);
+    \draw[panah] (b2.east) -- (m.west);
+    \draw[panah] (b1.south) |- (c2.west);
+    \draw[panah] (c2) -- (c3);
+    \draw[panah] (c3) -- (e);
+    \draw[panah] (c3.north east) -- node[ket, above left] {target latih} (m.south west);
+    \draw[panah] (m) -- node[ket, right] {prediksi} (e);
+  \end{tikzpicture}
+  \caption{Model konseptual solusi}
+  \label{fig:model-konseptual-solusi}
+\end{figure}
+
+Kotak berarsir dengan garis tebal pada Gambar~\ref{fig:model-konseptual-solusi} menandai empat komponen yang pada Gambar~\ref{fig:model-konseptual} masih digambarkan sebagai komponen yang belum tersedia. Nomor pada kotak mengikuti urutan kotak kosong pada gambar tersebut. Komponen (1) menggantikan peristiwa yang dipilih manual pada jalur \emph{event study}, sedangkan komponen (2) menggantikan AR yang hanya dikoreksi IHSG. Komponen (3) menggantikan korelasi atau klasifikasi tren harga mentah pada jalur sentimen dengan prediksi besar CAR untuk setiap pasangan berita dan emiten. Komponen (4) menambahkan tahap yang tidak ada pada kedua jalur sebelumnya, yaitu perbandingan model dan perbandingan metode XAI pada data yang sama. Data pasar pada H0 dan H+1 hanya mengalir ke jalur target, sedangkan jalur fitur hanya menerima data sampai H-1. Pemisahan ini menjadi dasar pencegahan kebocoran data sesuai KNF-02.
+
+\section{Perbandingan dengan Kondisi Saat Ini}
+\label{sec:perbandingan-kondisi}
+
+Perbandingan antara kondisi saat ini dan desain solusi disusun berdasarkan masalah M1 sampai M6 pada Tabel~\ref{tab:masalah-kebutuhan}, seperti yang ditunjukkan pada Tabel~\ref{tab:before-after}. Secara umum, kedua jalur pada Gambar~\ref{fig:model-konseptual} digabungkan menjadi satu \emph{pipeline}. Dari jalur sentimen, desain solusi mempertahankan pemrosesan berita secara otomatis dan penggunaan IndoBERT. Dari jalur \emph{event study}, desain solusi mempertahankan pengukuran \emph{abnormal return} dengan jendela estimasi dan jendela peristiwa. Bagian yang diubah adalah informasi yang diambil dari berita, cara menghitung target, serta cara menilai model dan penjelasannya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Perbandingan kondisi saat ini dan desain solusi}
+  \label{tab:before-after}
+  \small
+  \begin{tabularx}{\textwidth}{| c | X | X |}
+    \hline
+    \textbf{Kode} & \textbf{Kondisi saat ini} & \textbf{Desain solusi} \\
+    \hline
+    M1 & Berita direpresentasikan dengan sentimen saja & Jenis peristiwa menjadi fitur utama, dilengkapi sentimen, keterlibatan emiten, intensitas, dan waktu terbit \\
+    \hline
+    M2 & Target berupa harga atau tren harga mentah, atau AR yang hanya dikoreksi IHSG & Target berupa $CAR[0,+1]$ dari model dua faktor dengan faktor sektor yang diresidualisasi terhadap IHSG \\
+    \hline
+    M3 & Peristiwa dan tanggalnya dipilih manual oleh peneliti & Jenis peristiwa ditentukan oleh IndoBERT, dan H0 ditentukan dari waktu terbit berita \\
+    \hline
+    M4 & Satu model digunakan tanpa pembanding, atau hasilnya berupa korelasi & Empat model regresi dibandingkan pada sampel, fitur, dan kesempatan penyetelan yang sama, lalu selisihnya diuji secara statistik \\
+    \hline
+    M5 & Penjelasan prediksi menggunakan satu metode XAI & SHAP, LIME, dan \emph{permutation importance} dibandingkan dari sisi kestabilan, kesepakatan, dan waktu komputasi \\
+    \hline
+    M6 & LLM menjadi \emph{classifier} di dalam \emph{pipeline} & LLM hanya memberi label awal pada 500 berita \emph{test set} yang seluruhnya diverifikasi manual, sedangkan \emph{pipeline} prediksi tidak menggunakan LLM \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Perbedaan yang paling terlihat dari sisi keluaran terdapat pada satuan analisisnya. Pada jalur sentimen, hasil penelitian berupa satu nilai korelasi untuk seluruh data atau kelas tren harga. Pada jalur \emph{event study}, hasilnya berupa rata-rata AR untuk satu jenis peristiwa. Desain solusi menghasilkan prediksi CAR untuk setiap pasangan berita dan emiten, sehingga kesalahan prediksi dapat diukur pada data uji yang belum pernah digunakan. Setiap prediksi tersebut juga dapat diuraikan menjadi kontribusi fitur melalui metode XAI.
+
+\section{Rancangan Komponen Solusi}
+\label{sec:rancangan-komponen}
+
+\subsection{Pembentukan Sampel}
+\label{subsec:rancangan-sampel}
+
+Satu sampel merupakan satu pasangan berita dan emiten. Berita yang menyebut lebih dari satu emiten menghasilkan beberapa sampel, dan perbedaan peran emiten di dalam berita dibedakan melalui fitur keterlibatan emiten. Hari peristiwa ditentukan dari waktu terbit. Berita yang terbit pada hari bursa sebelum perdagangan ditutup sekitar pukul 16.00 WIB memiliki H0 pada hari tersebut, sedangkan berita yang terbit setelahnya atau pada hari libur memiliki H0 pada hari bursa berikutnya. Setelah H0 diketahui, sampel hanya dipertahankan apabila emitennya termasuk konstituen IDX80 pada tanggal tersebut sesuai KF-03.
+
+Beberapa sampel dikeluarkan dari data model. Berita yang diberi label pergerakan harga dikeluarkan karena isinya sudah memuat informasi harga pada H0. Sampel yang H0 atau H+1-nya jatuh pada hari suspensi juga dikeluarkan. Selain itu, sampel memerlukan jendela estimasi yang cukup lengkap. Sampel yang memiliki kurang dari 100 hari bursa dengan data valid pada jendela estimasi 120 hari dikeluarkan, misalnya karena emiten baru melantai atau lama disuspensi. Jumlah sampel yang dikeluarkan pada setiap tahap dicatat dan dilaporkan.
+
+Satu emiten dapat memiliki beberapa berita dengan H0 yang sama. Sampel-sampel tersebut memiliki target $CAR[0,+1]$ yang sama karena target dihitung per emiten dan per hari. Sampel tersebut tetap dipertahankan karena jenis peristiwa pada setiap berita dapat berbeda, tetapi jumlah berita emiten pada H0 dimasukkan sebagai fitur. Pada uji \emph{bootstrap}, pengambilan sampel ulang dilakukan per kelompok emiten dan H0, bukan per baris, agar sampel dengan target yang sama tidak terhitung sebagai bukti yang saling bebas.
+
+\subsection{Pelabelan Jenis Peristiwa}
+\label{subsec:rancangan-pelabelan}
+
+Pelabelan menggunakan pedoman anotasi yang berisi definisi delapan kategori, contoh berita untuk setiap kategori, dan aturan untuk kasus ambigu. Setiap berita hanya diberi satu label, yaitu peristiwa utamanya. Apabila berita memuat beberapa peristiwa, label yang dipilih adalah penyebab utama, misalnya berita direktur yang mundur karena kasus korupsi diberi label hukum atau korupsi. Data berlabel dibagi menjadi dua kelompok yang tidak saling beririsan, seperti yang ditunjukkan pada Tabel~\ref{tab:rancangan-label}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Rancangan data berlabel jenis peristiwa}
+  \label{tab:rancangan-label}
+  \small
+  \begin{tabularx}{\textwidth}{| >{\raggedright\arraybackslash}p{2.6cm} | >{\raggedright\arraybackslash}p{2.0cm} | X | X |}
+    \hline
+    \textbf{Kelompok} & \textbf{Jumlah} & \textbf{Sumber label} & \textbf{Kegunaan} \\
+    \hline
+    \emph{Test set} emas & 500 berita & Label awal LLM yang seluruhnya diverifikasi manual & Mengukur F1-macro \emph{classifier}, tidak pernah dipakai untuk pelatihan atau penyusunan aturan \\
+    \hline
+    Data latih & 500 sampai 800 berita & Pra-label aturan kata kunci yang dikoreksi manual & \emph{Fine-tuning} IndoBERT, dengan 10 sampai 20\% disisihkan untuk validasi \\
+    \hline
+    Berita lainnya & Sisa seluruh berita & Prediksi IndoBERT & Fitur jenis peristiwa untuk model regresi \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Berita untuk \emph{test set} diambil secara acak dengan stratifikasi berdasarkan tahun terbit dan portal, agar seluruh periode dan sumber terwakili. Prosedur verifikasinya terdiri atas empat langkah. Pertama, LLM memberi label pada 500 berita hanya berdasarkan teks berita dan pedoman kategori, dengan nama model, versi, \emph{prompt}, dan parameternya dicatat. Kedua, verifikator membaca setiap berita beserta label LLM, lalu menerima atau mengoreksi label tersebut berdasarkan pedoman anotasi. Ketiga, Cohen's kappa (Persamaan~\ref{eq:kappa}) dihitung antara label LLM dan label hasil verifikasi dengan target sekurang-kurangnya 0,6. Apabila target tidak tercapai, definisi kategori yang paling sering dikoreksi diperjelas, lalu berita pada kategori tersebut diverifikasi ulang. Keempat, label hasil verifikasi disimpan sebagai label tetap.
+
+Verifikasi yang dilakukan dengan melihat label LLM berisiko membuat verifikator cenderung menerima label tersebut. Untuk memeriksa risiko ini, 100 berita dari \emph{test set} dilabeli terlebih dahulu tanpa melihat label LLM. Nilai kappa antara label LLM dan label tanpa melihat tersebut kemudian dibandingkan dengan nilai kappa pada langkah ketiga. Selisih yang besar menunjukkan bahwa proses verifikasi terpengaruh oleh label LLM, sehingga verifikasi 400 berita lainnya perlu dilakukan ulang dengan cara yang sama.
+
+Untuk data latih, aturan kata kunci disusun hanya dengan melihat berita di luar \emph{test set}. Pra-label dari aturan tersebut diperiksa satu per satu dan dikoreksi secara manual. Sebelum dilatih dengan data latih ini, IndoBERT dapat dipanaskan terlebih dahulu menggunakan dataset topik keuangan yang kategorinya sesuai pada Tabel~\ref{tab:pemetaan-dataset}. Setelah dilatih, IndoBERT diterapkan pada seluruh berita, termasuk berita pada data latih. Fitur jenis peristiwa untuk model regresi selalu diambil dari prediksi IndoBERT, bukan dari label manual, agar kualitas fitur pada data latih dan data uji model regresi tetap setara.
+
+\subsection{Masukan \emph{Classifier} Jenis Peristiwa}
+\label{subsec:rancangan-masukan}
+
+Batas panjang masukan IndoBERT adalah 512 token, sedangkan sebagian artikel berita lebih panjang dari batas tersebut. Seperti yang ditemukan oleh \textcite{mukti2026}, informasi di bagian akhir dokumen yang panjang dapat tidak terbaca oleh model. Masukan \emph{classifier} pada penelitian ini disusun dari judul berita yang diikuti oleh isi berita dari awal, lalu dipotong pada batas 512 token. Judul ditempatkan pertama karena judul berita saham umumnya sudah menyebut emiten dan peristiwa utamanya, seperti pada contoh ``Kejagung periksa Dirut X''. Proporsi artikel yang terpotong dicatat. Apabila kesalahan klasifikasi pada \emph{test set} terkonsentrasi pada artikel panjang, artikel tersebut dibagi menjadi beberapa potongan dan probabilitas kelas dari setiap potongan dirata-ratakan. Masukan yang sama juga digunakan oleh model sentimen.
+
+\subsection{Perhitungan CAR}
+\label{subsec:rancangan-car}
+
+\emph{Return} harian emiten, IHSG, dan indeks sektoral dihitung dengan Persamaan~\ref{eq:return} dari harga yang telah disesuaikan. Untuk mengurangi kolinearitas antara IHSG dan indeks sektoral, \emph{return} sektor terlebih dahulu diregresikan terhadap \emph{return} IHSG pada jendela estimasi, seperti pada Persamaan~\ref{eq:residual-sektor}. Residual $u_{s,t}$ dari regresi tersebut menggantikan $R_{s,t}$ pada Persamaan~\ref{eq:dua-faktor} dan Persamaan~\ref{eq:ar-dua-faktor}, sehingga $\beta_{2,i}$ hanya menangkap pergerakan sektor yang tidak dijelaskan oleh IHSG.
+\begin{equation}
+R_{s,t} = a_s + b_s R_{m,t} + u_{s,t}
+\label{eq:residual-sektor}
+\end{equation}
+\eqcaption{Residualisasi \emph{return} sektor terhadap IHSG}
+
+Parameter $\alpha_i$, $\beta_{1,i}$, dan $\beta_{2,i}$ diestimasi dengan OLS untuk setiap sampel pada jendela estimasi H-130 sampai H-11 (Gambar~\ref{fig:linimasa-event-study}). AR pada H0 dan H+1 dihitung dengan Persamaan~\ref{eq:ar-dua-faktor}, lalu dijumlahkan menjadi $CAR[0,+1]$ dengan Persamaan~\ref{eq:car}. Pada jendela estimasi yang sama, simpangan baku residual dihitung dengan Persamaan~\ref{eq:sigma-residual} untuk menentukan zona netral pada Persamaan~\ref{eq:zona-netral}. Simpangan baku ini dihitung ulang untuk setiap sampel, sehingga zona netral menyesuaikan volatilitas setiap emiten. Parameter $\hat{\beta}_{1,i}$ dan $\hat{\beta}_{2,i}$ juga disimpan sebagai fitur karena keduanya hanya menggunakan data sebelum H-10.
+
+Selain versi dua faktor, CAR juga dihitung dengan \emph{market model} (Persamaan~\ref{eq:market-model}) yang hanya dikoreksi IHSG. Versi ini tidak digunakan untuk melatih atau membandingkan model. Kegunaannya terbatas pada analisis pelengkap untuk kategori kebijakan pemerintah, yaitu membandingkan rata-rata dan sebaran CAR kedua versi pada kategori tersebut. Apabila rata-rata CAR versi IHSG jauh lebih besar daripada versi dua faktor, hal ini menunjukkan bahwa sebagian dampak kebijakan terserap oleh koreksi sektor, dan temuan tersebut dilaporkan sebagai batasan interpretasi. Dengan demikian, target pelatihan dan pengujian H1 tetap satu, yaitu $CAR[0,+1]$ dua faktor.
+
+\subsection{Fitur Model}
+\label{subsec:rancangan-fitur}
+
+Fitur model terdiri atas fitur berita dan fitur kondisi pasar, seperti yang ditunjukkan pada Tabel~\ref{tab:rancangan-fitur}. Seluruh fitur pasar hanya menggunakan data sampai H-1, sedangkan fitur berita diambil dari berita itu sendiri. Setiap fitur memiliki arti yang dapat dibaca langsung sesuai KNF-07, sehingga hasil XAI dapat diinterpretasikan tanpa menerjemahkan representasi vektor.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Rancangan fitur model regresi}
+  \label{tab:rancangan-fitur}
+  \small
+  \begin{tabularx}{\textwidth}{| l | >{\raggedright\arraybackslash}p{4.2cm} | X |}
+    \hline
+    \textbf{Kelompok} & \textbf{Fitur} & \textbf{Keterangan} \\
+    \hline
+    Berita & Jenis peristiwa & \emph{One-hot} tujuh kategori, karena kategori pergerakan harga dikeluarkan \\
+    \cline{2-3}
+     & Sentimen & Label dan skor probabilitas dari IndoBERT sentimen \\
+    \cline{2-3}
+     & Keterlibatan emiten & Subjek utama atau hanya disebut, berdasarkan posisi pada judul dan kalimat pertama serta frekuensi penyebutan \\
+    \cline{2-3}
+     & Emiten di judul & Bernilai 1 apabila emiten disebut pada judul \\
+    \cline{2-3}
+     & Intensitas & Skor kata kunci keparahan, misalnya ``tersangka'' atau ``anjlok'' \\
+    \cline{2-3}
+     & Jumlah berita & Jumlah berita yang menyebut emiten pada H0 yang sama \\
+    \cline{2-3}
+     & Waktu terbit & Sebelum pembukaan, selama jam bursa, atau setelah penutupan \\
+    \hline
+    Pasar & \emph{Return} historis & \emph{Return} emiten, IHSG, dan indeks sektoral pada H-1 sampai H-5 \\
+    \cline{2-3}
+     & Rasio volume & Volume H-1 dibagi rata-rata volume 20 hari sebelumnya \\
+    \cline{2-3}
+     & Volatilitas & Simpangan baku \emph{return} emiten selama 20 hari sampai H-1 \\
+    \cline{2-3}
+     & Beta & $\hat{\beta}_{1,i}$ dan $\hat{\beta}_{2,i}$ dari jendela estimasi \\
+    \cline{2-3}
+     & Sektor & \emph{One-hot} sektor IDX-IC emiten \\
+    \cline{2-3}
+     & Kapitalisasi pasar & Opsional, dari jumlah saham tercatat dan harga H-1 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Keempat model menerima himpunan fitur yang sama. Untuk Linear Regression, fitur numerik distandardisasi dan satu kategori pada setiap fitur \emph{one-hot} dijadikan acuan agar tidak terjadi kolinearitas sempurna. Nilai yang hilang diisi dengan median dari data latih. Parameter standardisasi dan pengisian nilai hilang hanya dihitung dari data latih, lalu diterapkan pada data validasi dan data uji.
+
+\subsection{Rancangan Eksperimen Perbandingan Model}
+\label{subsec:rancangan-eksperimen-model}
+
+Data dibagi secara kronologis seperti yang ditunjukkan pada Tabel~\ref{tab:pembagian-data}. Pembagian ini dilakukan berdasarkan H0, sehingga tidak ada sampel pada data uji yang terjadi sebelum sampel pada data latih.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Pembagian data berdasarkan waktu}
+  \label{tab:pembagian-data}
+  \small
+  \begin{tabularx}{\textwidth}{| l | l | X |}
+    \hline
+    \textbf{Bagian} & \textbf{Periode H0} & \textbf{Kegunaan} \\
+    \hline
+    Data latih & Juli 2021 sampai Desember 2023 & Melatih model pada tahap penyetelan \\
+    \hline
+    Data validasi & Januari sampai Desember 2024 & Memilih \emph{hyperparameter} berdasarkan MAE \\
+    \hline
+    Data uji & Januari sampai Desember 2025 & Pengujian akhir yang dilakukan satu kali \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Perbandingan model dilakukan dalam tiga tahap. Pada tahap pertama, Random Forest, XGBoost, dan LightGBM disetel menggunakan pencarian acak dengan jumlah kombinasi \emph{hyperparameter} yang sama untuk setiap model, dan setiap kombinasi dinilai dengan MAE pada data validasi 2024. Fungsi kerugian diperlakukan sebagai salah satu \emph{hyperparameter}, yaitu kuadrat galat, Huber, atau galat absolut, karena CAR dapat memiliki nilai ekstrem. Linear Regression tidak memiliki \emph{hyperparameter} yang perlu disetel, sehingga hanya dilatih dengan fitur yang sama. Pada tahap kedua, setiap model dilatih ulang menggunakan data Juli 2021 sampai Desember 2024 dengan pengaturan terbaiknya. Pada tahap ketiga, keempat model diuji satu kali pada data 2025 dengan sampel yang sama. Untuk model yang memiliki unsur acak, pelatihan akhir diulang dengan lima \emph{seed} berbeda, dan variasi hasilnya dilaporkan.
+
+Besar CAR dievaluasi dengan MAE sebagai metrik utama dan RMSE sebagai pelengkap (Persamaan~\ref{eq:mae} dan Persamaan~\ref{eq:rmse}). Arah CAR dievaluasi dengan ketepatan arah pada Persamaan~\ref{eq:ketepatan-arah}, ditambah ketepatan tanda pada seluruh sampel. Selisih MAE antara dua model diuji dengan \emph{bootstrap} per kelompok emiten dan H0 sebanyak 1.000 kali, dan selisih dianggap signifikan apabila selang kepercayaan 95\% tidak memuat nol. Selisih ketepatan arah diuji dengan uji McNemar (Persamaan~\ref{eq:mcnemar}) pada tingkat signifikansi 0,05. Untuk H1, setiap model berbasis pohon dibandingkan dengan Linear Regression. H1 baru dianggap terdukung apabila ketiga perbandingan tersebut signifikan, sehingga syarat ini sudah lebih ketat daripada satu pengujian tunggal. Untuk menjawab rumusan masalah kedua, perbandingan berpasangan juga dilakukan di antara ketiga model berbasis pohon.
+
+\subsection{Rancangan Eksperimen Perbandingan Metode XAI}
+\label{subsec:rancangan-eksperimen-xai}
+
+Ketiga metode XAI diterapkan pada keempat model hasil pelatihan akhir dan pada data uji 2025. SHAP dihitung dengan TreeSHAP untuk model berbasis pohon dan LinearSHAP untuk Linear Regression. \emph{Permutation importance} dihitung pada seluruh data uji dengan MAE sebagai ukuran kesalahan. Karena LIME membutuhkan waktu yang lebih lama untuk setiap penjelasan, penjelasan lokal SHAP dan LIME dibandingkan pada subsampel acak sebanyak 200 sampel data uji yang sama untuk kedua metode. Ketiga kriteria perbandingan diukur seperti yang dirangkum pada Tabel~\ref{tab:rancangan-xai}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Rancangan pengukuran kriteria perbandingan metode XAI}
+  \label{tab:rancangan-xai}
+  \small
+  \begin{tabularx}{\textwidth}{| >{\raggedright\arraybackslash}p{3.0cm} | X |}
+    \hline
+    \textbf{Kriteria} & \textbf{Cara pengukuran} \\
+    \hline
+    Kestabilan terhadap pengulangan & Setiap metode dijalankan sepuluh kali dengan \emph{seed} berbeda pada data yang sama. Untuk setiap sampel, dihitung rata-rata korelasi peringkat Spearman antarpengulangan dan rata-rata irisan lima fitur teratas \\
+    \hline
+    Kestabilan terhadap perubahan input & Fitur numerik diberi gangguan kecil, lalu perubahan penjelasan diukur dengan korelasi peringkat yang sama \\
+    \hline
+    Kesepakatan antarmetode & Peringkat kepentingan global dari rata-rata $|\phi_j|$ SHAP, rata-rata bobot absolut LIME, dan \emph{permutation importance} dibandingkan dengan korelasi peringkat Spearman dan irisan lima fitur teratas \\
+    \hline
+    Waktu komputasi & Waktu untuk satu penjelasan lokal dan untuk penjelasan global, diukur pada perangkat yang sama \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+H2 diuji dengan kriteria kestabilan terhadap pengulangan. Skor kestabilan SHAP dan LIME pada 200 sampel yang sama dibandingkan menggunakan uji peringkat bertanda Wilcoxon. TreeSHAP tidak memiliki unsur acak, sehingga skor kestabilannya terhadap pengulangan diperkirakan sempurna. Oleh karena itu, kestabilan terhadap perubahan input juga dilaporkan agar perbandingan kedua metode tidak hanya bergantung pada sifat tersebut. Hasil \emph{permutation importance} juga perlu dibaca dengan hati-hati karena fitur \emph{return} H-1 sampai H-5 saling berkorelasi, dan pengacakan satu fitur dapat menghasilkan kombinasi nilai yang tidak realistis.
+
+Untuk menjawab rumusan masalah keempat, kontribusi fitur dianalisis pada dua tingkat. Pada tingkat global, peringkat fitur dari model terbaik dibandingkan dengan intuisi domain, misalnya apakah kategori hukum atau korupsi berkontribusi negatif terhadap CAR. Pada tingkat berita, beberapa sampel data uji dengan CAR aktual terbesar pada setiap kategori peristiwa dipilih sebagai studi kasus, lalu penjelasan SHAP dan LIME untuk sampel tersebut dibandingkan secara langsung.
