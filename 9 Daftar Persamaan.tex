@@ -1,6 +1,17 @@
 \cleardoublepage
-\renewcommand{\cftlottitlefont}{\hfill\large\bfseries\MakeUppercase}
-\renewcommand{\cftafterlottitle}{\hfill}
-\titlespacing*{\chapter}{0pt}{40pt}{20pt}
-\listofmyequations
+\phantomsection
 \addcontentsline{toc}{chapter}{DAFTAR PERSAMAAN}
+\vspace{2cm}
+\begin{center}
+      {\fontsize{14}{16.8}\selectfont\textbf{DAFTAR PERSAMAAN}}\\[1em]
+\end{center}
+\vspace{1em}
+
+{\singlespacing\setlength{\parskip}{0pt}
+      \makeatletter
+     \@starttoc{equ}
+      \makeatother
+}
+
+% jarak judul bab untuk bab-bab berikutnya (sebelumnya diatur di berkas ini)
+\titlespacing*{\chapter}{0pt}{40pt}{20pt}

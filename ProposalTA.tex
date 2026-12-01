@@ -1,7 +1,10 @@
 % !TeX root = ProposalTA.tex
 \documentclass{ta-sti} % This automatically loads the class and all formatting
 \usepackage{tikz} % untuk diagram linimasa event study pada Bab II
-\setlength{\emergencystretch}{2em} % mengurangi baris yang melewati margin
+\hyphenpenalty=10000 % mematikan pemenggalan kata otomatis dengan tanda "-"
+\exhyphenpenalty=50  % tetap izinkan pindah baris pada tanda "-" bawaan kata majemuk (mis. TF-IDF)
+\tolerance=2500      % menjaga teks tetap justify rapi tanpa memenggal kata
+\setlength{\emergencystretch}{3em} % mencegah baris melewati margin kanan
 
 \addbibresource{daftar-pustaka.bib}
 
@@ -32,8 +35,6 @@
 \input{7 Daftar Gambar.tex}
 \input{8 Daftar Tabel.tex}
 \input{9 Daftar Persamaan.tex}
-\input{10 Daftar Algoritma.tex}
-\input{11 Daftar Listing.tex}
 \input{12 Daftar Singkatan.tex}
 \input{13 Daftar Simbol.tex}
 
@@ -62,13 +63,6 @@
 \cleardoublepage
 \printbibliography[heading=bibintoc, title={DAFTAR PUSTAKA}]
 
-\appendix
-\begin{appendices}
-\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{}}
-\addtocontents{toc}{\protect\settowidth{\protect\cftchapnumwidth}{A\quad}}
-
-\input{Lampiran-A.tex}
-\end{appendices}
 \backmatter
 
 \end{document}

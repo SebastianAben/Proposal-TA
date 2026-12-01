@@ -19,3 +19,6 @@
 
 # File sistem macOS
 .DS_Store
+
+# Tanda tangan tidak disimpan di repo
+images/ttd.png

@@ -7,7 +7,7 @@
 \chapter{RENCANA SELANJUTNYA}
 \label{chap:rencana-selanjutnya}
 
-Bab ini menjelaskan langkah yang akan dilakukan setelah proposal disetujui. Pembahasan mencakup alat dan bahan yang diperlukan, lingkungan dan konfigurasi \emph{pipeline}, perkiraan biaya, serta jadwal kegiatan. Bagian berikutnya menjelaskan cara memverifikasi bahwa setiap tahap \emph{pipeline} bekerja dengan benar dan cara memvalidasi hasil penelitian terhadap rumusan masalah dan hipotesis. Bagian terakhir membahas risiko yang dapat menghambat penelitian beserta rencana mitigasinya.
+Bab ini menjabarkan rencana pelaksanaan penelitian setelah proposal disetujui. Pembahasan mencakup alat dan bahan, lingkungan dan konfigurasi \emph{pipeline}, perkiraan biaya, dan jadwal kegiatan selama tujuh bulan. Setelah itu diuraikan rencana verifikasi setiap tahap \emph{pipeline} dan rencana validasi hasil terhadap lima rumusan masalah dan dua hipotesis pada Bab~\ref{chap:pendahuluan}. Bab ini ditutup dengan analisis risiko dan mitigasinya.
 
 \section{Rencana Implementasi}
 \label{sec:rencana-implementasi}
@@ -15,219 +15,248 @@ Bab ini menjelaskan langkah yang akan dilakukan setelah proposal disetujui. Pemb
 \subsection{Alat dan Bahan}
 \label{subsec:alat-bahan}
 
-Kebutuhan perangkat keras, perangkat lunak, dan data ditunjukkan pada Tabel~\ref{tab:alat-bahan}. Seluruh tahapan dirancang agar dapat dijalankan pada komputer pribadi, kecuali \emph{fine-tuning} IndoBERT yang membutuhkan GPU dan dijalankan pada Google Colab sesuai KNF-06.
+Kebutuhan perangkat keras, perangkat lunak, dan bahan data dirangkum pada Tabel~\ref{tab:alat-bahan}. Sebagian besar tahap, mulai dari pengumpulan berita, perhitungan CAR, TF-IDF dengan SVM, proyeksi \texttt{skor\_isi\_teks}, empat model regresi, sampai analisis XAI, dapat dijalankan pada komputer pribadi. Tahap yang membutuhkan GPU dijalankan melalui Google Colab atau GPU lokal. Tahap tersebut adalah \emph{fine-tuning} IndoBERT jenis peristiwa (termasuk lima lipatan \emph{cross-fitting} jika IndoBERT terpilih sebagai $C^*$), \emph{fine-tuning} IndoBERT sentimen keuangan, inferensi seluruh korpus, ekstraksi \emph{embedding} IndoBERT beku, dan inferensi LLM \emph{open-weight} jika model tersebut terpilih.
 
-\begin{table}[!htb]
-  \centering
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{2.0cm} | p{4.3cm} | p{6.2cm} |}
   \caption{Alat dan bahan penelitian}
-  \label{tab:alat-bahan}
-  \small
-  \begin{tabularx}{\textwidth}{| l | >{\raggedright\arraybackslash}p{4.6cm} | X |}
-    \hline
-    \textbf{Jenis} & \textbf{Kebutuhan} & \textbf{Kegunaan} \\
-    \hline
-    Perangkat keras & Komputer pribadi & Pengumpulan data, perhitungan CAR, pelatihan model regresi, dan analisis XAI \\
-    \cline{2-3}
-     & Google Colab dengan GPU & \emph{Fine-tuning} IndoBERT jenis peristiwa dan sentimen, serta pelabelan seluruh berita \\
-    \hline
-    Perangkat lunak & Python dengan pandas dan NumPy & Pengolahan data tabular \\
-    \cline{2-3}
-     & trafilatura & Ekstraksi judul, isi, dan waktu terbit artikel \\
-    \cline{2-3}
-     & yfinance & Data harga emiten dan IHSG \\
-    \cline{2-3}
-     & statsmodels & Regresi OLS model dua faktor dan residualisasi sektor \\
-    \cline{2-3}
-     & Hugging Face Transformers & \emph{Fine-tuning} dan inferensi IndoBERT \\
-    \cline{2-3}
-     & scikit-learn, XGBoost, LightGBM & Model regresi, standardisasi, dan \emph{permutation importance} \\
-    \cline{2-3}
-     & SHAP dan LIME & Penjelasan prediksi \\
-    \cline{2-3}
-     & SciPy & Uji McNemar, uji Wilcoxon, dan korelasi peringkat \\
-    \cline{2-3}
-     & Git & Pencatatan versi kode dan konfigurasi \\
-    \hline
-    Data & Berita CNBC Indonesia, Detik Finance, dan CNN Indonesia Ekonomi & Sumber fitur berita \\
-    \cline{2-3}
-     & Harga emiten, IHSG, dan indeks sektoral IDX-IC & Perhitungan CAR dan fitur pasar \\
-    \cline{2-3}
-     & Konstituen IDX80 per periode, klasifikasi IDX-IC, dan kamus alias emiten & Penyaringan sampel dan deteksi emiten \\
-    \cline{2-3}
-     & Dataset topik dan sentimen keuangan berbahasa Indonesia & Pemanasan IndoBERT dan \emph{fine-tuning} model sentimen \\
-    \cline{2-3}
-     & Akses LLM & Pelabelan awal 500 berita \emph{test set} \\
-    \hline
-  \end{tabularx}
-\end{table}
+  \label{tab:alat-bahan} \\
+  \hline
+  \centering\arraybackslash\textbf{Jenis} & \centering\arraybackslash\textbf{Kebutuhan} & \centering\arraybackslash\textbf{Kegunaan} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Jenis} & \centering\arraybackslash\textbf{Kebutuhan} & \centering\arraybackslash\textbf{Kegunaan} \\
+  \hline
+  \endhead
+  Perangkat keras & Komputer pribadi & Pengumpulan berita, deduplikasi, penutupan frasa reaksi harga, perhitungan CAR, TF-IDF dengan SVM, proyeksi \texttt{skor\_isi\_teks}, model regresi, uji statistik, dan XAI \\
+  \hline
+  Perangkat keras & Google Colab dengan GPU atau GPU lokal & \emph{Fine-tuning} dan inferensi IndoBERT, ekstraksi \emph{embedding} beku (\emph{sliding-window}), serta inferensi LLM \emph{open-weight} jika terpilih \\
+  \hline
+  Perangkat lunak & Python (termasuk \texttt{re}), \texttt{pandas}, dan \texttt{NumPy} & Pengolahan data tabular, penutupan frasa reaksi harga berbasis pola, penggabungan fitur, dan \emph{bootstrap} berklaster \\
+  \hline
+  Perangkat lunak & \texttt{trafilatura} dan modul \emph{hashing} atau MinHash & Ekstraksi judul, isi, dan waktu terbit sampai menit, serta deduplikasi lintas portal \\
+  \hline
+  Perangkat lunak & \texttt{yfinance} & Harga penutupan disesuaikan, volume perdagangan, dan IHSG \\
+  \hline
+  Perangkat lunak & \texttt{statsmodels} dan \texttt{SciPy} & OLS model dua faktor, residualisasi sektor, uji McNemar, uji Wilcoxon, koreksi Holm, dan \emph{Spearman's rank correlation} \\
+  \hline
+  Perangkat lunak & \texttt{PyTorch} dan Hugging Face \texttt{Transformers} & \emph{Fine-tuning} dan inferensi IndoBERT serta ekstraksi \emph{embedding} beku \\
+  \hline
+  Perangkat lunak & \texttt{scikit-learn}, \texttt{XGBoost}, dan \texttt{LightGBM} & TF-IDF, SVM, proyeksi Ridge, ElasticNet, atau Lasso, standardisasi, imputasi median, empat model regresi, \emph{Cohen's kappa}, dan \emph{permutation importance} \\
+  \hline
+  Perangkat lunak & \texttt{SHAP}, \texttt{LIME}, dan \texttt{Git} & TreeSHAP, LinearSHAP, LIME, serta pencatatan versi kode, konfigurasi, \emph{seed}, dan versi pustaka \\
+  \hline
+  Data dan akses & Berita CNBC Indonesia, Detik Finance, dan CNN Indonesia Ekonomi & Teks berita sekitar Agustus 2021 sampai Desember 2025 \\
+  \hline
+  Data dan akses & Harga emiten, volume, jumlah saham tercatat, IHSG, CSV sebelas indeks sektoral IDX-IC dari Investing.com, data alternatif \texttt{wildangunawan}, serta data resmi BEI (\emph{Digital Statistic}, statistik bulanan, dan lembar fakta) & Target $CAR[0,+1]$ dua faktor, fitur pasar sampai H-1, dan validasi silang indeks sektoral untuk periode 26 Januari 2021 sampai awal Januari 2026 \\
+  \hline
+  Data dan akses & Konstituen IDX80 per periode, klasifikasi IDX-IC, kamus alias emiten, kalender hari bursa, dan pengumuman suspensi BEI & Penyaringan sampel, pemetaan sektor, deteksi emiten, penentuan H0, dan pengeluaran hari suspensi \\
+  \hline
+  Data dan akses & Bobot \texttt{indobenchmark/\allowbreak indobert-base-p1}, \emph{dataset} sentimen keuangan Indonesia \autocite{maharani2023}, dan ID-SMSA \autocite{simanihuruk2025} & Model dasar IndoBERT dan \emph{fine-tuning} IndoBERT sentimen keuangan \\
+  \hline
+  Data dan akses & Dua sampai tiga kandidat LLM (API atau \emph{open-weight}) & Uji awal pada sampel uji coba awal dan pelabelan data latih di luar \emph{pipeline} prediksi \\
+  \hline
+\end{longtable}
+\endgroup
 
 \subsection{Lingkungan dan Konfigurasi}
 \label{subsec:lingkungan-konfigurasi}
 
-\emph{Pipeline} disusun sebagai rangkaian skrip yang dijalankan berurutan, dengan setiap tahap membaca keluaran tahap sebelumnya. Data disimpan dalam tiga lapis, yaitu data mentah hasil pengumpulan, data antara hasil prapemrosesan, dan data akhir yang siap dimodelkan. Data mentah tidak pernah diubah, sehingga setiap tahap setelahnya dapat dijalankan ulang dari awal. Seluruh parameter penelitian dicatat dalam satu berkas konfigurasi, antara lain periode data, panjang jendela estimasi, batas jam penutupan, daftar fitur, ruang pencarian \emph{hyperparameter}, jumlah pengulangan, dan \emph{seed}. Versi pustaka dicatat dalam berkas kebutuhan, dan bobot model IndoBERT hasil \emph{fine-tuning} disimpan agar label jenis peristiwa dapat dihasilkan ulang tanpa melatih model kembali. Kode dan konfigurasi dicatat dengan Git. Ketentuan ini memenuhi KNF-01.
+\emph{Pipeline} disusun sebagai skrip modular yang dijalankan berurutan. Setiap tahap membaca keluaran tetap dari tahap sebelumnya. Data dikelompokkan menjadi tiga tahap pengolahan. Tahap pertama adalah data mentah, termasuk HTML asli setiap artikel agar ekstraksi dapat diulang. Tahap kedua adalah data antara yang sudah dibersihkan dan dideduplikasi. Tahap ketiga adalah data akhir yang siap dimodelkan. Data mentah tidak pernah diubah sehingga seluruh \emph{pipeline} dapat dijalankan ulang dari awal.
 
-Pengambilan berita mengikuti KNF-05. Skrip pengambilan membaca halaman arsip per tanggal, memberi jeda 1 sampai 2 detik untuk setiap halaman, dan dijalankan bertahap per bulan agar dapat dilanjutkan apabila terhenti. Setiap artikel disimpan bersama URL, sumber, judul, isi, waktu terbit, dan waktu pengambilan. Teks lengkap hanya digunakan secara lokal untuk penelitian, sedangkan dataset yang dibagikan hanya memuat URL dan label.
+Data antara menyimpan dua versi teks untuk setiap berita. Versi pertama adalah teks bersih yang masih utuh. Versi ini dipakai untuk pelabelan LLM dan Eksperimen 1 karena berita pergerakan harga harus tetap dapat dikenali. Pada versi kedua, frasa yang menyebut reaksi harga pada H0 sudah ditutup. Versi ini dipakai untuk membentuk fitur teks pada Eksperimen 2 dan 3.
+
+Semua parameter penelitian dicatat dalam satu berkas konfigurasi terpusat, termasuk periode data, jam penutupan BEI, jendela estimasi dan ambang 100 hari bursa valid, faktor zona netral, ambang penggabungan 30 contoh, ambang $\kappa$, pola penutupan frasa, skema lipatan \emph{cross-fitting} dan \emph{out-of-fold}, parameter \emph{sliding-window}, anggaran pencarian acak, \emph{seed}, jumlah ulangan \emph{bootstrap}, serta pengaturan SHAP, LIME, dan \emph{permutation importance}. Nilai setiap parameter mengikuti Bab~\ref{chap:desain-konsep-solusi}. Versi pustaka dicatat dalam berkas lingkungan Python. Nama model LLM, versi atau \emph{snapshot}, \emph{prompt}, parameter, tanggal pemanggilan, dan label final disimpan sebagai \emph{dataset} tetap bersama bobot $C^*$, bobot IndoBERT sentimen, dan vektor \emph{embedding} beku. Kode dan konfigurasi dikelola dengan Git.
+
+Pengambilan berita mematuhi ketentuan layanan portal. Skrip membaca halaman arsip per tanggal dengan jeda 1 sampai 2 detik per permintaan dan dijalankan bertahap per bulan agar mudah dilanjutkan jika koneksi terputus. Setiap artikel disimpan bersama HTML mentah, URL, nama portal, judul, isi, waktu terbit sampai menit, dan waktu pengambilan. Teks lengkap hanya diproses secara lokal, sedangkan \emph{dataset} yang dibagikan hanya memuat URL dan label anotasi.
 
 \subsection{Biaya}
 \label{subsec:biaya}
 
-Sebagian besar kebutuhan penelitian tidak memerlukan biaya. Seluruh pustaka bersifat sumber terbuka, data harga dan dataset berlabel tersedia secara publik, dan riwayat indeks sektoral dari Investing.com hanya memerlukan akun gratis. Komponen yang dapat memerlukan biaya adalah akses LLM untuk pelabelan awal \emph{test set} dan Google Colab berbayar apabila kuota GPU gratis tidak mencukupi. Karena LLM hanya digunakan satu kali untuk 500 berita, biaya akses tersebut diperkirakan kecil dibandingkan kebutuhan lainnya. Apabila indeks sektoral harus diperoleh dari Bloomberg atau Refinitiv, akses diusahakan melalui fasilitas kampus.
+Sebagian besar kebutuhan penelitian tidak berbiaya. Pustaka yang dipakai bersifat sumber terbuka, sedangkan data harga dan \emph{dataset} sentimen tersedia untuk publik. CSV sebelas indeks sektoral IDX-IC dari Investing.com dapat diunduh dengan akun gratis untuk riset nonkomersial selama data tersebut tidak didistribusikan ulang. Biaya hanya mungkin muncul dari akses API LLM dan langganan Google Colab.
+
+API LLM dipakai untuk uji awal kandidat dan pelabelan data latih, sedangkan 500 berita data uji emas dilabeli oleh manusia. Satu pemanggilan diperkirakan memakai 2.800 sampai 3.200 token, termasuk artikel, pedoman sebelas kelas, dan keluaran JSON. Pelabelan 2.000 sampai 3.000 berita sebanyak tiga kali membutuhkan sekitar 16,8 sampai 28,8 juta token, belum termasuk uji awal dan cadangan untuk perbaikan \emph{prompt}. Total biayanya bergantung pada tarif penyedia saat pelaksanaan dan menjadi nol jika LLM terpilih berupa model \emph{open-weight} yang dijalankan secara lokal atau di GPU daring gratis. Langganan Google Colab hanya diperlukan jika kuota GPU gratis tidak cukup untuk \emph{fine-tuning} IndoBERT dan ekstraksi \emph{embedding} seluruh korpus.
 
 \subsection{Jadwal Kegiatan}
 \label{subsec:jadwal}
 
-Jadwal kegiatan disusun dalam satuan bulan sejak proposal disetujui, seperti yang ditunjukkan pada Tabel~\ref{tab:jadwal}. Pelabelan diberi waktu yang paling panjang karena mencakup verifikasi 500 berita \emph{test set}, pelabelan 100 berita tanpa melihat label LLM, dan koreksi 500 sampai 800 berita data latih. Pengumpulan data dan pelabelan juga dapat berjalan bersamaan, karena \emph{test set} dapat mulai diambil setelah sebagian berita terkumpul.
+Berikut adalah jadwal kegiatan tugas akhir selama tujuh bulan sejak proposal disetujui, seperti yang ditunjukkan pada Tabel~\ref{tab:jadwal}.
 
 % TODO: sesuaikan bulan ke-1 dengan tanggal persetujuan proposal dan kalender akademik TA II.
-\begin{table}[!htb]
-  \centering
-  \caption{Jadwal kegiatan}
-  \label{tab:jadwal}
-  \small
-  \begin{tabularx}{\textwidth}{| c | X | c | c | c | c | c | c | c |}
-    \hline
-     & & \multicolumn{7}{c|}{\textbf{Bulan ke-}} \\
-    \cline{3-9}
-    \textbf{No} & \textbf{Kegiatan} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} \\
-    \hline
-    1 & Revisi proposal dan konfirmasi keputusan data dengan pembimbing & $\blacksquare$ & & & & & & \\
-    \hline
-    2 & Penyusunan kamus alias, klasifikasi IDX-IC, dan konstituen IDX80 per periode & $\blacksquare$ & $\blacksquare$ & & & & & \\
-    \hline
-    3 & Pengumpulan berita dan audit jumlah berita per portal & $\blacksquare$ & $\blacksquare$ & & & & & \\
-    \hline
-    4 & Pengumpulan data harga dan indeks sektoral, perhitungan CAR & & $\blacksquare$ & & & & & \\
-    \hline
-    5 & Penyusunan pedoman anotasi dan verifikasi \emph{test set} & & $\blacksquare$ & $\blacksquare$ & & & & \\
-    \hline
-    6 & Koreksi pra-label data latih & & & $\blacksquare$ & & & & \\
-    \hline
-    7 & \emph{Fine-tuning} IndoBERT dan pelabelan seluruh berita & & & $\blacksquare$ & $\blacksquare$ & & & \\
-    \hline
-    8 & Pembentukan fitur dan dataset akhir & & & & $\blacksquare$ & & & \\
-    \hline
-    9 & Penyetelan, pelatihan, dan evaluasi empat model regresi & & & & $\blacksquare$ & $\blacksquare$ & & \\
-    \hline
-    10 & Eksperimen perbandingan metode XAI dan studi kasus & & & & & $\blacksquare$ & $\blacksquare$ & \\
-    \hline
-    11 & Penulisan laporan tugas akhir & & & & & $\blacksquare$ & $\blacksquare$ & $\blacksquare$ \\
-    \hline
-  \end{tabularx}
-\end{table}
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| c | p{6.5cm} | c | c | c | c | c | c | c |}
+  \caption{Jadwal kegiatan pelaksanaan tugas akhir}
+  \label{tab:jadwal} \\
+  \hline
+   & & \multicolumn{7}{c|}{\textbf{Bulan ke-}} \\
+  \cline{3-9}
+  \textbf{No} & \centering\arraybackslash\textbf{Kegiatan} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} \\
+  \hline
+  \endfirsthead
+  \hline
+   & & \multicolumn{7}{c|}{\textbf{Bulan ke-}} \\
+  \cline{3-9}
+  \textbf{No} & \centering\arraybackslash\textbf{Kegiatan} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} \\
+  \hline
+  \endhead
+  1 & Revisi pascapersetujuan proposal dan konfirmasi keputusan data (indeks sektoral, IDX80, dan emiten \emph{delisting}) dengan pembimbing & $\blacksquare$ & & & & & & \\
+  \hline
+  2 & Penyusunan kamus alias, klasifikasi IDX-IC, konstituen IDX80 per periode, kalender hari bursa, dan catatan suspensi & $\blacksquare$ & $\blacksquare$ & & & & & \\
+  \hline
+  3 & Pengumpulan berita tiga portal, audit korpus, deduplikasi, deteksi emiten, penentuan H0, penyaringan IDX80, dan penguncian ID sampel uji coba awal serta data uji emas & $\blacksquare$ & $\blacksquare$ & & & & & \\
+  \hline
+  4 & Pengadaan data harga dan indeks sektoral, pengeluaran hari suspensi dan jendela kurang dari 100 hari valid, serta perhitungan CAR dua faktor dan versi IHSG (target uji 2025 dikunci) & $\blacksquare$ & $\blacksquare$ & & & & & \\
+  \hline
+  5 & Penyusunan pedoman anotasi sebelas kelas dan uji awal dua sampai tiga kandidat LLM & $\blacksquare$ & $\blacksquare$ & & & & & \\
+  \hline
+  6 & Pelabelan mandiri 500 berita data uji emas, penguncian label, dan uji konsistensi diri pada 50 berita & & $\blacksquare$ & $\blacksquare$ & & & & \\
+  \hline
+  7 & Pelabelan data latih 2021 sampai 2023 oleh LLM terpilih, audit sampel, aturan penggabungan kelas, dan tonggak verifikasi data serta label & & & $\blacksquare$ & & & & \\
+  \hline
+  8 & Penutupan frasa reaksi harga intrahari (beserta audit manual), \emph{fine-tuning} IndoBERT sentimen keuangan, dan ekstraksi \emph{embedding} beku pada teks pascapenutupan & & & $\blacksquare$ & $\blacksquare$ & & & \\
+  \hline
+  9 & Eksperimen 1, penguncian $C^*$, \emph{cross-fitting} data latih, penyaringan berita pergerakan harga, dan tonggak verifikasi kebocoran & & & & $\blacksquare$ & & & \\
+  \hline
+  10 & Proyeksi \emph{out-of-fold} \texttt{skor\_isi\_teks}, pembentukan fitur akhir, serta Eksperimen 2 dan 3 (validasi 2024, penguncian konfigurasi, pelatihan ulang 2021 sampai 2024, dan uji satu kali 2025) & & & & $\blacksquare$ & $\blacksquare$ & & \\
+  \hline
+  11 & Perbandingan tiga metode XAI, studi kasus tingkat berita, dan verifikasi keterulangan & & & & & $\blacksquare$ & $\blacksquare$ & \\
+  \hline
+  12 & Penulisan laporan tugas akhir dan finalisasi artefak keterulangan & & & & & $\blacksquare$ & $\blacksquare$ & $\blacksquare$ \\
+  \hline
+\end{longtable}
+\endgroup
 
 \section{Desain Pengujian dan Evaluasi}
 \label{sec:desain-pengujian}
 
-Pengujian dibagi menjadi dua bagian. Verifikasi memeriksa apakah setiap tahap \emph{pipeline} menghasilkan keluaran yang benar sesuai kebutuhan fungsional dan nonfungsional pada Bab~\ref{chap:analisis-masalah}. Validasi memeriksa apakah hasil eksperimen dapat menjawab rumusan masalah dan menguji hipotesis pada Bab~\ref{chap:pendahuluan}. Verifikasi dilakukan sebelum eksperimen, karena kesalahan pada data atau target akan terbawa ke seluruh hasil perbandingan.
+Pengujian terdiri atas verifikasi dan validasi. Verifikasi memeriksa apakah setiap tahap \emph{pipeline} menghasilkan keluaran yang benar sesuai kebutuhan pada Bab~\ref{chap:analisis-masalah} dan rancangan pada Bab~\ref{chap:desain-konsep-solusi}. Validasi memeriksa apakah hasil eksperimen dan analisis XAI menjawab rumusan masalah dan menguji hipotesis pada Bab~\ref{chap:pendahuluan} sesuai kriteria keberhasilan pada Subbab~\ref{sec:kriteria-keberhasilan}. Verifikasi data, target, pelabelan, dan pencegahan kebocoran harus lolos sebelum eksperimen dijalankan agar galat di tahap awal tidak mencemari hasil.
 
 \subsection{Verifikasi \emph{Pipeline}}
 \label{subsec:verifikasi}
 
-Rencana verifikasi untuk setiap tahap ditunjukkan pada Tabel~\ref{tab:verifikasi}. Sebagian besar pemeriksaan dilakukan dengan membandingkan keluaran \emph{pipeline} terhadap hasil yang dihitung atau diperiksa secara manual pada sejumlah sampel.
+Rencana verifikasi setiap tahap ditunjukkan pada Tabel~\ref{tab:verifikasi}. Pemeriksaan memadukan skrip uji otomatis dan audit manual pada sampel acak. Ketidaksesuaian yang ditemukan harus diperbaiki sebelum tahap berikutnya dijalankan, dan seluruh hasil pemeriksaan dicatat dalam laporan tugas akhir.
 
-\begin{table}[!htb]
-  \centering
-  \caption{Rencana verifikasi \emph{pipeline}}
-  \label{tab:verifikasi}
-  \small
-  \begin{tabularx}{\textwidth}{| >{\raggedright\arraybackslash}p{3.0cm} | X | c |}
-    \hline
-    \textbf{Tahap} & \textbf{Cara pemeriksaan} & \textbf{Kebutuhan} \\
-    \hline
-    Pengumpulan berita & Jumlah artikel per hari dibandingkan dengan halaman arsip portal, dan waktu terbit sejumlah artikel dicocokkan dengan halaman aslinya & KF-01 \\
-    \hline
-    Deteksi emiten & Sekitar 100 berita acak diperiksa manual untuk menghitung emiten yang salah terdeteksi dan emiten yang terlewat, terutama untuk kode yang sama dengan kata umum & KF-02 \\
-    \hline
-    Penyaringan IDX80 & Beberapa emiten yang keluar-masuk IDX80 diperiksa apakah sampelnya hanya muncul pada periode keanggotaannya & KF-03 \\
-    \hline
-    Penentuan H0 & Berita yang terbit sekitar pukul 16.00 WIB, pada akhir pekan, dan pada hari libur bursa diperiksa alokasi H0-nya & KF-04 \\
-    \hline
-    Data harga & \emph{Return} BBCA di sekitar \emph{stock split} 13 Oktober 2021 diperiksa, dan beberapa tanggal acak dari data GitHub dicocokkan dengan yfinance & KF-05 \\
-    \hline
-    Indeks sektoral & Apabila indeks dihitung sendiri, \emph{return} bulanannya dibandingkan dengan \emph{return} bulanan pada lembar fakta indeks BEI & KF-05 \\
-    \hline
-    Perhitungan CAR & Parameter, AR, CAR, dan simpangan baku residual untuk beberapa sampel dihitung ulang secara manual dengan \emph{spreadsheet}, lalu dibandingkan dengan keluaran \emph{pipeline} & KF-05 \\
-    \hline
-    Pelabelan & Cohen's kappa antara label LLM dan label hasil verifikasi, serta perbandingannya dengan kappa pada 100 berita yang dilabeli tanpa melihat label LLM & KNF-03 \\
-    \hline
-    Kebocoran data & Pemeriksaan otomatis bahwa tanggal setiap fitur pasar lebih awal dari H0, tidak ada H0 yang tumpang tindih antarbagian data, dan tidak ada berita pergerakan harga pada data model & KNF-02 \\
-    \hline
-    Keadilan perbandingan & Pemeriksaan bahwa keempat model menerima baris data uji dan kolom fitur yang identik & KNF-04 \\
-    \hline
-    Reproduktivitas & Seluruh tahap setelah pengumpulan data dijalankan ulang dengan konfigurasi dan \emph{seed} yang sama, lalu hasilnya dibandingkan & KNF-01 \\
-    \hline
-  \end{tabularx}
-\end{table}
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{3.0cm} | p{9.5cm} |}
+  \caption{Rencana verifikasi \emph{pipeline} penelitian}
+  \label{tab:verifikasi} \\
+  \hline
+  \centering\arraybackslash\textbf{Tahap} & \centering\arraybackslash\textbf{Cara pemeriksaan} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Tahap} & \centering\arraybackslash\textbf{Cara pemeriksaan} \\
+  \hline
+  \endhead
+  Pengumpulan berita & Membandingkan jumlah artikel per hari dengan halaman arsip, mencocokkan waktu terbit 30 artikel acak per portal dengan halaman asli, memeriksa kepatuhan \texttt{robots.txt} dan jeda 1 sampai 2 detik, serta memastikan \emph{dataset} yang dibagikan hanya memuat URL dan label \\
+  \hline
+  Deteksi emiten & Memeriksa manual 100 berita acak (target presisi minimal 95\%) dan mencatat emiten yang terlewat, terutama kode saham yang sama dengan kata umum \\
+  \hline
+  Penyaringan IDX80 dan prapemrosesan & Memeriksa 10 emiten yang keluar masuk indeks agar sampelnya hanya muncul pada periode keanggotaan, serta memastikan sampel hari suspensi dan sampel dengan kurang dari 100 hari bursa valid sudah dikeluarkan \\
+  \hline
+  Penentuan H0 & Menguji alokasi H0 pada 30 berita di sekitar batas 15.00 WIB (sebelum 3 April 2023) dan 16.00 WIB (sejak 3 April 2023), akhir pekan, dan hari libur bursa \\
+  \hline
+  Data harga dan CAR & Memeriksa \emph{return} BBCA di sekitar \emph{stock split} 13 Oktober 2021, mencocokkan 20 tanggal acak \texttt{wildangunawan} dengan \texttt{yfinance}, memeriksa keselarasan kalender sebelas CSV indeks sektoral dengan IHSG, dan memvalidasi silang dengan \emph{Digital Statistic} BEI (2024 sampai 2026) serta statistik bulanan dan lembar fakta BEI (2021 sampai 2023). Sebanyak 10 sampel acak dihitung ulang di \emph{spreadsheet}, mencakup $\hat{a}_s$, $\hat{b}_s$, $\hat{\alpha}_i$, $\hat{\beta}_{1,i}$, $\hat{\beta}_{2,i}$, AR, $CAR[0,+1]$ dua faktor dan versi IHSG, serta $\hat{\sigma}_{\varepsilon_i}$, hingga toleransi $10^{-6}$ \\
+  \hline
+  Pelabelan dan mitigasi bias & Memastikan sampel uji coba awal, data latih, dan data uji emas tidak beririsan (nol duplikat lintas kelompok), 500 berita data uji emas dilabeli lengkap oleh manusia tanpa saran LLM dengan uji konsistensi diri pada 50 berita, audit data latih mencapai $\kappa \ge 0{,}60$ dengan kasus \emph{voting} tidak bulat dilaporkan terpisah, dan aturan penggabungan kelas diterapkan sebelum pelatihan \\
+  \hline
+  Pencegahan kebocoran & Memeriksa secara otomatis bahwa fitur pasar bertanggal sebelum H0, tanggal H0 antarbagian data tidak tumpang tindih, tidak ada berita pergerakan harga di data regresi, dan dua versi teks dipakai sesuai perannya. Sebanyak 100 sampai 200 berita jam perdagangan diaudit manual untuk presisi dan \emph{recall} penutupan frasa. Pemeriksaan juga memastikan jumlah berita H0 hanya menghitung berita nonpergerakan harga yang terbit sebelum atau bersamaan, \emph{cross-fitting} tidak memecah grup duplikat, lipatan \emph{out-of-fold} mematuhi \emph{purge} dan \emph{embargo}, kosakata TF-IDF di-\emph{fit} di dalam setiap lipatan latih \emph{out-of-fold}, standardisasi dan median hanya di-\emph{fit} pada periode latih, serta target CAR 2025 tetap terkunci sampai evaluasi akhir \\
+  \hline
+  Fitur dan penyetelan regresi & Memastikan \emph{embedding} berasal dari IndoBERT pralatih beku tanpa penghitungan ganda \emph{overlap}, sentimen berupa satu skor polaritas, hanya ada satu kolom \texttt{skor\_isi\_teks}, kategori acuan dilepas pada Linear Regression, serta $(\rho, \lambda)$, \emph{hyperparameter}, jumlah pohon \emph{early stopping}, dan konfigurasi terbaik dikunci pada validasi 2024 sebelum pelatihan ulang \\
+  \hline
+  Keadilan perbandingan & Memastikan kedua kandidat Eksperimen 1 memakai data latih dan data uji emas yang identik tanpa \emph{dataset} eksternal, keempat konfigurasi memakai baris sampel yang identik dan anggaran pencarian yang sama (50 kombinasi), serta basis sampel XAI setara (200 subsampel untuk SHAP dan LIME, seluruh data uji untuk SHAP dan \emph{permutation importance}) \\
+  \hline
+  Evaluasi akhir dan XAI & Menguji MAE, RMSE, ketepatan arah zona netral ($1\,\hat{\sigma}_{\varepsilon_i}\sqrt{2}$), dan ketepatan tanda terhadap hitungan manual. Memeriksa \emph{bootstrap} per klaster emiten dan H0, ukuran keluarga Holm (6 uji pada sumbu pertama, 16 uji per metrik pada sumbu kedua, dan 8 uji per metrik pada H2), penggunaan prediksi rata-rata lima \emph{seed} untuk uji statistik dan satu \emph{seed} acuan untuk XAI, aditivitas SHAP ($\phi_0 + \sum \phi_j = \hat{y}$), data latar 2021 sampai 2024 untuk LinearSHAP, LIME, dan PGI, penguncian \emph{seed} LIME pada uji perubahan kecil masukan, serta agregasi kolom \emph{one-hot} per kelompok fitur sebelum metrik XAI dihitung \\
+  \hline
+  Keterulangan dan komputasi & Memastikan tidak ada pemanggilan LLM generatif di \emph{pipeline} prediksi, menjalankan ulang \emph{pipeline} dari artefak tersimpan dengan konfigurasi, \emph{seed}, dan versi pustaka yang sama hingga hasilnya cocok dalam toleransi numerik, serta mencatat waktu eksekusi dan penggunaan memori \\
+  \hline
+\end{longtable}
+\endgroup
 
 \subsection{Validasi Hasil Penelitian}
 \label{subsec:validasi}
 
-Validasi dilakukan dengan memetakan setiap rumusan masalah dan hipotesis ke metrik serta uji yang digunakan, seperti yang ditunjukkan pada Tabel~\ref{tab:validasi}. Seluruh metrik model regresi dihitung pada data uji 2025 yang tidak digunakan dalam pelatihan maupun penyetelan. Kualitas \emph{classifier} jenis peristiwa juga divalidasi lebih dahulu menggunakan F1-macro (Persamaan~\ref{eq:f1-macro}) dan F1 per kategori pada \emph{test set} emas. Nilai F1 yang rendah pada kategori tertentu tidak menghentikan penelitian, tetapi dilaporkan dan menjadi bahan pertimbangan saat menginterpretasikan kontribusi kategori tersebut pada hasil XAI.
+Validasi memetakan kelima rumusan masalah dan kedua hipotesis ke metrik dan uji statistik yang sesuai, seperti pada Tabel~\ref{tab:validasi}. Semua penyetelan dan pemilihan konfigurasi dikunci pada validasi 2024 untuk mencegah bias seleksi \autocite{cawley2010}, sedangkan evaluasi akhir regresi dan XAI dijalankan satu kali pada data uji 2025. Jika F1 suatu kelas pada Eksperimen 1 di bawah 0,50, penelitian tetap berlanjut, tetapi F1 kelas tersebut dilaporkan dan dipertimbangkan saat menafsirkan kontribusinya pada analisis XAI. \emph{Cohen's kappa} (Persamaan~\ref{eq:kappa}) juga dilaporkan sebagai syarat keabsahan hasil Eksperimen 1.
 
-\begin{table}[!htb]
-  \centering
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{3.3cm} | p{9.2cm} |}
   \caption{Pemetaan rumusan masalah dan hipotesis terhadap cara validasi}
-  \label{tab:validasi}
-  \small
-  \begin{tabularx}{\textwidth}{| >{\raggedright\arraybackslash}p{3.2cm} | X |}
-    \hline
-    \textbf{Rumusan masalah atau hipotesis} & \textbf{Cara validasi} \\
-    \hline
-    Rumusan masalah 1 & MAE, RMSE, ketepatan arah dengan zona netral, dan ketepatan tanda untuk keempat model pada data uji 2025 \\
-    \hline
-    Rumusan masalah 2 dan H1 & Selang kepercayaan 95\% \emph{bootstrap} untuk selisih MAE dan uji McNemar untuk selisih ketepatan arah. H1 terdukung apabila Random Forest, XGBoost, dan LightGBM masing-masing mengungguli Linear Regression secara signifikan pada kedua uji \\
-    \hline
-    Rumusan masalah 3 dan H2 & Skor kestabilan terhadap pengulangan, kestabilan terhadap perubahan input, korelasi peringkat antarmetode, dan waktu komputasi. H2 terdukung apabila skor kestabilan SHAP lebih tinggi daripada LIME secara signifikan berdasarkan uji Wilcoxon \\
-    \hline
-    Rumusan masalah 4 & Peringkat kontribusi fitur global dari model terbaik dan studi kasus penjelasan per berita, yang dibandingkan dengan intuisi domain \\
-    \hline
-  \end{tabularx}
-\end{table}
+  \label{tab:validasi} \\
+  \hline
+  \centering\arraybackslash\textbf{Rumusan masalah atau hipotesis} & \centering\arraybackslash\textbf{Cara validasi} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Rumusan masalah atau hipotesis} & \centering\arraybackslash\textbf{Cara validasi} \\
+  \hline
+  \endhead
+  Rumusan masalah 1 (Eksperimen 1) & Macro-F1 (Persamaan~\ref{eq:f1-macro}), akurasi, dan F1 per kelas pada 500 berita data uji emas. Keputusan utama memakai \emph{bootstrap} Macro-F1 1.000 kali (selang kepercayaan 95\%), dengan uji McNemar (Persamaan~\ref{eq:mcnemar}, $\alpha = 0{,}05$) sebagai pelengkap dan aturan seri yang memilih TF-IDF dengan SVM jika selisihnya tidak terbukti \\
+  \hline
+  Rumusan masalah 2 (Eksperimen 2 dan 3) & MAE (Persamaan~\ref{eq:mae}), RMSE (Persamaan~\ref{eq:rmse}), ketepatan arah zona netral (Persamaan~\ref{eq:ketepatan-arah}), ketepatan tanda, serta rata-rata dan simpangan baku lintas lima \emph{seed} pada konfigurasi 2A, 2B, 3A, dan 3B di data uji 2025. Uji sumbu kedua (16 uji per metrik dengan koreksi Holm) memakai prediksi rata-rata lima \emph{seed}, \emph{bootstrap} berklaster untuk MAE, dan uji McNemar untuk ketepatan arah (dengan \emph{bootstrap} berklaster sebagai pemeriksaan ketahanan), sama seperti sumbu pertama. Uji ini membandingkan TF-IDF dengan IndoBERT dan konfigurasi dengan dan tanpa jenis peristiwa per model, dilengkapi analisis sensitivitas berita prapembukaan pasar \\
+  \hline
+  Rumusan masalah 3 dan H1 & Konfigurasi terbaik ditetapkan dengan rata-rata MAE pada validasi 2024. Pada data uji 2025, uji sumbu pertama (enam uji per metrik dengan koreksi Holm) memakai prediksi rata-rata lima \emph{seed}, dengan \emph{bootstrap} berklaster 1.000 kali untuk MAE dan uji McNemar ($\alpha = 0{,}05$) untuk ketepatan arah. H1 terdukung penuh jika ketiga model berbasis pohon unggul secara statistik pada kedua ukuran, terdukung sebagian jika hanya pada MAE, dan dilaporkan per model tanpa menyatakan H1 terdukung jika hanya satu atau dua model yang unggul. Pemeriksaan ketahanan memakai fungsi kerugian seragam atau Huber Regressor \\
+  \hline
+  Rumusan masalah 4 dan H2 & PGI dan PGU (Persamaan~\ref{eq:pgi-pgu}, $k \in \{1, 3, 5\}$) pada tingkat lokal untuk SHAP dan LIME (200 subsampel) dan global (seluruh data uji untuk SHAP dan \emph{permutation importance}, agregasi 200 subsampel untuk LIME) terhadap \emph{random baseline}. Kestabilan diukur dari sepuluh pengulangan dengan \emph{seed} acak berbeda dan dari derau Gaussian 1 sampai 5\% dengan \emph{seed} LIME terkunci. Kesepakatan diukur dengan \emph{Spearman's rank correlation} (Persamaan~\ref{eq:spearman}) dan $\text{FA}@5$ (Persamaan~\ref{eq:fa5}) setelah agregasi \emph{one-hot}, ditambah waktu komputasi. H2 diuji dengan Wilcoxon ($\alpha = 0{,}05$, koreksi Holm lintas delapan uji) dan terdukung penuh jika SHAP unggul secara statistik pada keempat model di kedua kriteria kestabilan \\
+  \hline
+  Rumusan masalah 5 & Peringkat global kontribusi faktor berita dan kondisi pasar dari keempat model dibandingkan dengan arah yang diharapkan secara domain, ditambah studi kasus SHAP dan LIME pada beberapa sampel dengan nilai absolut $CAR[0,+1]$ terbesar dari beberapa kelas peristiwa di dalam 200 subsampel, serta analisis pelengkap CAR versi IHSG untuk kelas kebijakan dan regulasi \\
+  \hline
+\end{longtable}
+\endgroup
 
 \section{Analisis Risiko dan Mitigasi}
 \label{sec:risiko-mitigasi}
 
-Risiko yang dapat menghambat penelitian beserta mitigasinya ditunjukkan pada Tabel~\ref{tab:risiko}. Sebagian risiko berasal dari keterbatasan data yang telah dianalisis pada Tabel~\ref{tab:keterbatasan-data}, sedangkan sebagian lainnya berkaitan dengan pelabelan dan hasil eksperimen. Risiko yang paling berpengaruh adalah ketersediaan riwayat indeks sektoral, karena koreksi sektor menjadi pembeda utama penelitian ini dan tidak dapat digantikan oleh \emph{market model}.
+Risiko teknis dan metodologis beserta mitigasinya ditunjukkan pada Tabel~\ref{tab:risiko}. Sebagian risiko berasal dari keterbatasan data pada Tabel~\ref{tab:keterbatasan-data}, sedangkan sisanya berkaitan dengan pelabelan LLM, penutupan frasa reaksi harga, proyeksi teks \emph{out-of-fold}, kebutuhan GPU, dan interpretasi hasil. Risiko dengan dampak terbesar adalah kelengkapan riwayat indeks sektoral IDX-IC karena koreksi sektor adalah pembeda utama penelitian ini.
 
-% TODO: perbarui R1, R3, dan R4 setelah ada jawaban dosen mengenai akses kampus ke Bloomberg/Refinitiv,
-% IDX80 per periode beserta penanganan emiten delisting, dan prosedur pelabelan manual.
 \begingroup
 \small
 \setstretch{1}
-\begin{longtable}{| >{\raggedright\arraybackslash}p{1.0cm} | >{\raggedright\arraybackslash}p{3.8cm} | >{\raggedright\arraybackslash}p{7.7cm} |}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{1.0cm} | p{4.1cm} | p{7.4cm} |}
   \caption{Analisis risiko dan mitigasi}
   \label{tab:risiko} \\
   \hline
-  \textbf{Kode} & \textbf{Risiko} & \textbf{Mitigasi} \\
+  \centering\arraybackslash\textbf{Kode} & \centering\arraybackslash\textbf{Risiko} & \centering\arraybackslash\textbf{Mitigasi} \\
   \hline
   \endfirsthead
   \hline
-  \textbf{Kode} & \textbf{Risiko} & \textbf{Mitigasi} \\
+  \centering\arraybackslash\textbf{Kode} & \centering\arraybackslash\textbf{Risiko} & \centering\arraybackslash\textbf{Mitigasi} \\
   \hline
   \endhead
-  R1 & Riwayat indeks sektoral sejak 2021 tidak tersedia secara lengkap, termasuk IDXPROPERT yang belum ditemukan & Mencari sumber lain seperti halaman Ringkasan Indeks BEI atau basis data kampus. Apabila tidak tersedia, indeks dihitung sendiri dari saham anggota sektor dengan bobot kapitalisasi pasar \emph{free float} lalu divalidasi dengan lembar fakta BEI. Rata-rata dengan bobot sama hanya digunakan sebagai cadangan terakhir \\
+  R1 & Hari bursa kosong, angka yang tidak sesuai, atau keterbatasan unduhan pada CSV indeks sektoral Investing.com & Validasi silang dengan \emph{Digital Statistic} BEI (2024 sampai 2026) serta statistik bulanan dan lembar fakta BEI (2021 sampai 2023). Celah tanggal ditambal dengan harga resmi BEI atau dengan merekonstruksi indeks sektor dari saham anggotanya dengan bobot kapitalisasi pasar \emph{free float} sesuai metodologi BEI \\
   \hline
-  R2 & Data harga emiten yang \emph{delisting} atau lama disuspensi tidak tersedia di yfinance & Menggunakan data GitHub \texttt{wildangunawan} untuk periode sampai 21 Februari 2025. Emiten yang tetap tidak memiliki data memadai dikeluarkan dan jumlahnya dilaporkan \\
+  R2 & Harga emiten \emph{delisting} atau lama disuspensi tidak tersedia di \texttt{yfinance}, sedangkan \texttt{wildangunawan} (CC BY-NC 4.0) berhenti pada 21 Februari 2025 & Memakai \texttt{wildangunawan} dengan rumus \texttt{close}/\texttt{previous} $-\,1$, menandai tanggal \emph{ex-dividend}, dan mencocokkan tanggal acak dengan \texttt{yfinance}. Emiten yang tetap kekurangan data dikeluarkan dan jumlahnya dilaporkan \\
   \hline
-  R3 & Pendekatan IDX80 per periode atau penanganan emiten \emph{delisting} tidak disetujui pembimbing & Penyaringan dibuat sebagai parameter konfigurasi, sehingga daftar konstituen dapat diganti tanpa mengubah tahap lainnya \\
+  R3 & Pendekatan IDX80 per periode atau penanganan emiten \emph{delisting} disesuaikan pembimbing & Daftar konstituen dan aturan penyaringan dijadikan parameter konfigurasi sehingga dapat diubah tanpa mengubah tahap lain \\
   \hline
-  R4 & Waktu pelabelan melebihi jadwal & Pedoman anotasi disusun lebih awal dan diuji pada sejumlah kecil berita. Pelabelan dimulai segera setelah sebagian berita terkumpul. Apabila waktu tetap tidak mencukupi, jumlah data latih dikurangi ke batas bawah 500 berita, sedangkan ukuran \emph{test set} dipertahankan \\
+  R4 & Label data latih LLM di bawah ambang ($\kappa < 0{,}60$), versi model API dihentikan, atau pelabelan 500 berita oleh satu anotator tidak konsisten & Menerapkan mitigasi tiga lapis, mematangkan pedoman pada sampel uji coba awal, mengunci \emph{snapshot} model dalam satu jendela waktu, memperbaiki \emph{prompt} jika audit di bawah 0,60, dan menguji konsistensi diri pada 50 berita dengan keterbatasan anotator tunggal dicatat terbuka \\
   \hline
-  R5 & Kappa antara label LLM dan label hasil verifikasi kurang dari 0,6, atau pemeriksaan pada 100 berita menunjukkan pengaruh label LLM & Memperjelas definisi kategori yang paling sering dikoreksi, lalu memverifikasi ulang kategori tersebut. Apabila pengaruh label LLM terbukti besar, sisa \emph{test set} dilabeli tanpa melihat label LLM \\
+  R5 & Distribusi kelas tidak seimbang atau F1 rendah pada kelas jarang & Menerapkan aturan penggabungan kelas dengan kurang dari 30 contoh yang ditetapkan sebelum pelatihan, memetakan ulang data uji emas, dan melaporkan batasan untuk lima kelas tanpa kelas induk \\
   \hline
-  R6 & F1 IndoBERT rendah pada kategori yang jarang muncul & Menambah contoh kategori tersebut pada data latih dari berita di luar \emph{test set}, atau menggabungkan kategori yang sering tertukar dengan mencatat perubahan pada pedoman \\
+  R6 & Waktu pelabelan manual atau biaya API melampaui jadwal dan anggaran & Mempertimbangkan model \emph{open-weight} jika $\kappa$-nya memadai, menjalankan pengumpulan berita dan penyusunan pedoman secara paralel, membagi anotasi 500 berita secara bertahap pada bulan kedua dan ketiga, serta menyesuaikan ukuran data latih dengan hasil audit korpus tanpa mengurangi data uji emas \\
   \hline
-  R7 & Jumlah berita yang menyebut emiten IDX80 dari ketiga portal lebih sedikit dari perkiraan & Melakukan audit jumlah berita pada bulan pertama. Apabila jumlahnya kurang, periode atau portal lain yang mengizinkan pengambilan data dipertimbangkan bersama pembimbing \\
+  R7 & Jumlah berita IDX80 dari ketiga portal lebih sedikit dari perkiraan, atau portal mengubah struktur halaman, membatasi akses, atau mengubah ketentuan layanan & Mengaudit jumlah artikel per portal pada bulan pertama dan mempertimbangkan portal lain yang mengizinkan pengambilan data bersama pembimbing. Berita dikumpulkan sedini mungkin secara bertahap, HTML mentah disimpan, dan \texttt{robots.txt} serta ketentuan layanan diperiksa ulang sebelum setiap tahap \\
   \hline
-  R8 & Portal mengubah struktur halaman, membatasi akses, atau mengubah ketentuan layanannya & Mengambil data sedini mungkin, menyimpan HTML mentah, dan memeriksa ulang robots.txt serta ketentuan layanan sebelum setiap tahap pengambilan \\
+  R8 & Kebocoran data pasar H0 atau target melalui \emph{out-of-fold} dan \emph{cross-fitting}, penutupan frasa reaksi harga yang terlalu lemah atau terlalu agresif, atau \emph{recall} $C^*$ rendah pada kelas pergerakan harga & Menjalankan pemeriksaan otomatis pada Tabel~\ref{tab:verifikasi} setiap kali \emph{dataset} dibentuk ulang, mengunci skema lipatan dengan \emph{purge} dan \emph{embargo}, dan mengunci target CAR 2025. Pola penutupan dibuat kontekstual (terikat kata saham, kode emiten, ARA, atau ARB) dan diaudit pada 100 sampai 200 berita. \emph{Recall} kelas pergerakan harga diperiksa pada data uji Eksperimen 1, filter kata kunci cadangan disiapkan, dan analisis sensitivitas berita prapembukaan pasar dijalankan \\
   \hline
-  R9 & Kebocoran data yang tidak terdeteksi membuat kinerja model terlihat lebih baik dari seharusnya & Pemeriksaan otomatis pada Tabel~\ref{tab:verifikasi} dijalankan setiap kali dataset dibentuk ulang \\
+  R9 & Kuota GPU tidak cukup untuk \emph{fine-tuning} IndoBERT, ekstraksi \emph{embedding}, inferensi \emph{open-weight}, atau beban waktu LIME & Menyimpan \emph{checkpoint}, mengarsipkan \emph{embedding} dan penjelasan LIME agar tidak diulang, menjalankan LIME bertahap, atau memakai Google Colab berbayar sementara \\
   \hline
-  R10 & Kuota GPU Google Colab tidak mencukupi & Menggunakan \emph{checkpoint} selama pelatihan, memperpendek panjang masukan, atau menggunakan Colab berbayar untuk tahap \emph{fine-tuning} \\
+  R10 & Hasil berlawanan dengan hipotesis (Eksperimen 3 lebih baik, TF-IDF mengungguli IndoBERT, model pohon tidak lebih baik daripada Linear Regression, H2 hanya terdukung sebagian), ketepatan arah moderat, daya uji terbatas setelah koreksi Holm, atau daya prediksi \texttt{skor\_isi\_teks} sangat lemah & Seluruh hasil beserta ukuran efek dan selang kepercayaannya dilaporkan apa adanya sesuai kriteria keberhasilan pada Subbab~\ref{sec:kriteria-keberhasilan}, sejalan dengan \textcite{luss2015}. $R^2$, MAE, dan korelasi peringkat proyeksi teks dilaporkan pada \emph{out-of-fold} dan validasi 2024, dan kesesuaian sebaran skor antarbagian data diperiksa \\
   \hline
-  R11 & Ketepatan arah semua model rendah, atau model berbasis pohon tidak lebih baik daripada Linear Regression & Hasil dilaporkan apa adanya sebagai temuan, sesuai kriteria keberhasilan pada Bab~\ref{chap:pendahuluan}. Temuan \textcite{luss2015} menunjukkan bahwa ketepatan arah yang moderat wajar untuk prediksi dari teks \\
-  \hline
-  R12 & CAR mengandung pengaruh di luar berita, seperti berita lain pada hari yang sama atau aksi pelaku pasar besar & CAR diperlakukan sebagai proksi dampak berita, dan jumlah berita emiten pada H0 serta kondisi pasar sebelum berita dimasukkan sebagai fitur \\
+  R11 & CAR dipengaruhi faktor di luar berita tunggal, seperti berita lain pada H0, \emph{auto rejection} beruntun, atau aksi pelaku pasar besar & CAR diperlakukan sebagai proksi dampak berita. Jumlah berita nonpergerakan harga yang terbit sebelum atau bersamaan pada H0 serta kondisi pasar sampai H-1 dimasukkan sebagai fitur, \emph{bootstrap} dilakukan per klaster emiten dan H0, dan \emph{auto rejection} beruntun dicatat sebagai batasan \\
   \hline
 \end{longtable}
 \endgroup

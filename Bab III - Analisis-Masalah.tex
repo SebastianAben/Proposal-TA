@@ -3,72 +3,77 @@
 % Bab ini berisi analisis kondisi penelitian saat ini, analisis kebutuhan fungsional dan
 % nonfungsional, analisis sumber data, serta analisis pemilihan solusi.
 % ============================================================================================
+\cleardoublepage
 \chapter{ANALISIS MASALAH}
 \label{chap:analisis-masalah}
 
-Bab ini menganalisis kondisi penelitian yang memanfaatkan berita untuk memahami pergerakan saham, kemudian menurunkan kebutuhan penelitian dari masalah yang ditemukan. Setelah itu, ketersediaan dan keterbatasan sumber data dianalisis karena keduanya menentukan apa yang dapat dikerjakan. Bagian terakhir membahas pemilihan solusi, yaitu cara penggunaan LLM dalam penelitian ini dan pemilihan \emph{classifier} jenis peristiwa berdasarkan kajian literatur.
+Pada bab ini dianalisis kondisi penelitian yang memanfaatkan berita untuk memahami pergerakan saham. Berdasarkan celah yang ditemukan, kebutuhan fungsional dan nonfungsional penelitian dirumuskan untuk mendukung rancangan eksperimen. Setelah itu, ketersediaan dan keterbatasan sumber data dianalisis karena keduanya menentukan ruang gerak pelaksanaan penelitian. Pada bagian terakhir dibahas alternatif solusi dan analisis penentuan solusi bagi keputusan desain utama, meliputi penetapan sebelas kelas rancangan jenis peristiwa, alur penggunaan \emph{large language model} (LLM) dalam pelabelan, pengujian empiris \emph{classifier} jenis peristiwa, serta pemilihan metode integrasi representasi isi dokumen ke dalam model regresi.
 
 \section{Analisis Kondisi Saat Ini}
 \label{sec:kondisi-saat-ini}
 
-Penelitian yang mengaitkan berita dengan pergerakan saham di Indonesia dapat dikelompokkan ke dalam dua jalur, seperti yang ditunjukkan pada Gambar~\ref{fig:model-konseptual}. Jalur pertama adalah penelitian berbasis sentimen. Pada jalur ini, berita diklasifikasikan sentimennya, umumnya menggunakan IndoBERT, lalu sentimen tersebut dikorelasikan dengan harga atau digunakan untuk memprediksi tren harga \autocite{attar2024,alamsyah2025,kusuma2026}. Jalur kedua adalah \emph{event study} di BEI. Pada jalur ini, peneliti menentukan satu atau dua jenis peristiwa beserta tanggalnya secara manual, menghitung \emph{abnormal return} terhadap IHSG, lalu menguji rata-ratanya secara statistik \autocite{fauzi2021,sudirman2026}. Kedua jalur sudah menunjukkan bahwa informasi dari berita berkaitan dengan pergerakan harga, tetapi masing-masing berhenti pada komponen yang berbeda.
+Penelitian yang mengaitkan berita dengan pergerakan saham di Indonesia pada umumnya berkembang melalui dua jalur yang terpisah, seperti ditunjukkan pada Gambar~\ref{fig:model-konseptual}. Jalur pertama adalah penelitian berbasis sentimen. Pada jalur ini, berita diklasifikasikan sentimennya, umumnya menggunakan IndoBERT, lalu skor sentimen tersebut dikorelasikan dengan harga atau digunakan untuk mengklasifikasikan tren harga mentah \autocite{attar2024,alamsyah2025,kusuma2026}. Jalur kedua adalah \emph{event study} di BEI. Pada jalur ini, satu atau dua jenis peristiwa beserta tanggal pengumumannya ditentukan secara manual, \emph{abnormal return} dihitung terhadap IHSG saja, lalu rata-ratanya diuji secara statistik agregat \autocite{fauzi2021,sudirman2026}. Sementara itu, studi di BEI berbasis \emph{abnormal return} dengan teks daring masih sebatas uji hubungan statistik secara menyeluruh dari sentimen \emph{tweet} tanpa koreksi sektor \autocite{elli2025}. Kedua jalur telah menunjukkan bahwa informasi berita berkaitan dengan reaksi pasar, tetapi masing-masing berhenti pada komponen yang berbeda.
 
 \begin{figure}[!htb]
   \centering
   \begin{tikzpicture}[
-      kotak/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.6cm, font=\small},
-      kosong/.style={draw, dashed, align=center, minimum height=1.1cm, text width=2.6cm, font=\small, fill=gray!12},
+      kotak/.style={draw, rounded corners=2pt, align=center, minimum height=1.15cm, text width=2.7cm, font=\small},
+      kosong/.style={draw, dashed, align=center, minimum height=1.15cm, text width=2.7cm, font=\small, fill=gray!12},
       panah/.style={->, thick}
     ]
     % Jalur A
-    \node[font=\small\bfseries, anchor=west] at (-1.4,1.1) {Jalur A: penelitian berbasis sentimen};
+    \node[font=\small\bfseries, anchor=west] at (-1.45,1.15) {Jalur A: penelitian berbasis sentimen};
     \node[kotak] (a1) at (0,0) {Berita\\berbahasa Indonesia};
-    \node[kotak] (a2) at (3.4,0) {Sentimen\\(IndoBERT)};
-    \node[kotak] (a3) at (6.8,0) {Harga atau\\tren harga mentah};
-    \node[kotak] (a4) at (10.2,0) {Korelasi atau\\klasifikasi tren};
+    \node[kotak] (a2) at (3.45,0) {Sentimen\\(IndoBERT)};
+    \node[kotak] (a3) at (6.9,0) {Harga atau\\tren harga mentah};
+    \node[kotak] (a4) at (10.35,0) {Korelasi atau\\klasifikasi tren};
     \draw[panah] (a1) -- (a2);
     \draw[panah] (a2) -- (a3);
     \draw[panah] (a3) -- (a4);
     % Jalur B
-    \node[font=\small\bfseries, anchor=west] at (-1.4,-1.6) {Jalur B: \emph{event study} di BEI};
-    \node[kotak] (b1) at (0,-2.7) {Peristiwa dan tanggal\\dipilih manual};
-    \node[kotak] (b2) at (3.4,-2.7) {AR terhadap\\IHSG saja};
-    \node[kotak] (b3) at (6.8,-2.7) {Uji statistik\\rata-rata AR};
+    \node[font=\small\bfseries, anchor=west] at (-1.45,-1.65) {Jalur B: \emph{event study} di BEI};
+    \node[kotak] (b1) at (0,-2.8) {Peristiwa dan tanggal\\dipilih manual};
+    \node[kotak] (b2) at (3.45,-2.8) {AR terhadap\\IHSG saja};
+    \node[kotak] (b3) at (6.9,-2.8) {Uji statistik\\rata-rata AR};
     \draw[panah] (b1) -- (b2);
     \draw[panah] (b2) -- (b3);
     % Komponen yang belum ada
-    \node[font=\small\bfseries, anchor=west] at (-1.4,-4.3) {Komponen yang belum tersedia pada kedua jalur};
-    \node[kosong] (c1) at (0,-5.4) {Jenis peristiwa\\otomatis};
-    \node[kosong] (c2) at (3.4,-5.4) {Koreksi\\sektor};
-    \node[kosong] (c3) at (6.8,-5.4) {Prediksi CAR\\per berita};
-    \node[kosong] (c4) at (10.2,-5.4) {Perbandingan model\\dan metode XAI};
+    \node[font=\small\bfseries, anchor=west] at (-1.45,-4.2) {Komponen yang belum tersedia pada kedua jalur};
+    \node[kosong] (c1) at (0,-5.6) {Jenis peristiwa dan\\isi dokumen otomatis};
+    \node[kosong] (c2) at (3.45,-5.6) {Koreksi\\sektor IDX-IC};
+    \node[kosong] (c3) at (6.9,-5.6) {Prediksi CAR\\per berita};
+    \node[kosong] (c4) at (10.35,-5.6) {Perbandingan model\\dan metode XAI};
   \end{tikzpicture}
   \caption{Model konseptual kondisi penelitian saat ini}
   \label{fig:model-konseptual}
 \end{figure}
 
-Masalah pada kedua jalur tersebut dirangkum pada Tabel~\ref{tab:masalah-kebutuhan}. Pada jalur sentimen, informasi yang diambil dari berita hanya berupa nada positif atau negatif, sehingga peristiwa yang berbeda tetapi bernada sama diperlakukan sebagai informasi yang sama. Target yang digunakan juga berupa harga mentah, sehingga pengaruh berita tidak terpisah dari pergerakan pasar dan sektor. Pada jalur \emph{event study}, koreksi sektor belum dilakukan dan peristiwa harus ditentukan peneliti terlebih dahulu, sehingga pendekatannya tidak dapat diterapkan pada berita baru. Penelitian global yang sudah mengotomatisasi deteksi peristiwa memanfaatkan LLM \autocite{kargarzadeh2026,dolphin2026}, padahal LLM berisiko memiliki \emph{look-ahead bias} pada data historis \autocite{gao2025}. Di sisi lain, penelitian prediksi saham yang paling dekat hanya memakai satu metode XAI \autocite{ruan2025,gite2021}. Posisi penelitian ini terhadap penelitian terdahulu telah dibandingkan per komponen pada Tabel~\ref{tab:perbandingan-penelitian} di Subbab~\ref{subsec:posisi-penelitian}.
+Permasalahan pada kondisi penelitian saat ini dan kebutuhan yang diturunkannya dirangkum pada Tabel~\ref{tab:masalah-kebutuhan}. Pada jalur sentimen, informasi teks diringkas menjadi nada positif atau negatif sehingga peristiwa yang sangat berbeda, tetapi bernada serupa diperlakukan sama \autocite{zhou2021,dolphin2026}. Sebaliknya, apabila berita hanya diringkas ke dalam satu label kategori peristiwa, rincian konteks di dalam dokumen juga berpotensi hilang, misalnya perbedaan antara berita tentang penanganan korupsi, direktur utama yang ditetapkan sebagai tersangka korupsi, dan manajer cabang yang tersangkut korupsi. Bukti dari pasar Amerika Serikat pun masih beragam, sebab \textcite{lee2014} dan \textcite{wu2025} menunjukkan bahwa fitur isi teks meningkatkan daya prediksi \emph{return}. Di sisi lain, \textcite{li2025} melaporkan bahwa setelah representasi peristiwa terstruktur dimasukkan, \emph{embedding} BERT dan FinBERT tidak lagi memberikan perubahan yang bermakna secara statistik.
+
+Selain representasi teks, keterbatasan juga muncul pada target, otomatisasi pelabelan, perbandingan model, dan interpretabilitas. Pada jalur \emph{event study} di BEI, pengaruh sektor belum dikendalikan dan pemilihan peristiwa masih manual sehingga belum dapat diterapkan pada berita baru. Sementara itu, pada klasifikasi teks panjang berbahasa Indonesia, masih diperlukan pengujian secara langsung untuk membandingkan kinerja IndoBERT dengan TF-IDF yang dikombinasikan dengan SVM \autocite{mukti2026}. Penelitian di luar Indonesia yang mengotomatisasi deteksi peristiwa banyak memanfaatkan LLM, baik secara langsung di dalam alur utama \autocite{dolphin2026} maupun untuk melabeli korpus besar sebelum didistilasi menjadi \emph{supervised classifier} kecil \autocite{kargarzadeh2026}. Pemakaian LLM secara langsung untuk prediksi historis juga rentan mengandung \emph{look-ahead bias} \autocite{gao2025}. Penelitian prediksi saham yang memanfaatkan XAI umumnya hanya diterapkan satu metode \autocite{ruan2025,gite2021,wu2025}, padahal metode berbasis \emph{perturbation} seperti LIME rentan tidak stabil terhadap pengulangan maupun perubahan kecil pada data masukan \autocite{alvarezmelis2018,zhang2019}. Posisi penelitian ini terhadap kajian terdahulu secara rinci telah dipetakan pada Tabel~\ref{tab:perbandingan-penelitian} di Subbab~\ref{subsec:posisi-penelitian}.
 
 \begin{table}[!htb]
   \centering
   \caption{Masalah pada kondisi saat ini dan kebutuhan yang diturunkan}
   \label{tab:masalah-kebutuhan}
   \small
-  \begin{tabularx}{\textwidth}{| c | X | X | X |}
+  \setstretch{1}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{| X | X | X |}
     \hline
-    \textbf{Kode} & \textbf{Masalah} & \textbf{Dampak} & \textbf{Kebutuhan} \\
+    \centering\arraybackslash\textbf{Masalah} & \centering\arraybackslash\textbf{Dampak} & \centering\arraybackslash\textbf{Kebutuhan} \\
     \hline
-    M1 & Informasi dari berita hanya berupa sentimen & Peristiwa yang berbeda dengan nada yang sama tidak dapat dibedakan & Fitur jenis peristiwa \\
+    Informasi berita hanya berupa sentimen, sedangkan label kategori tunggal saja dapat menghilangkan rincian konteks isi dokumen & Peristiwa berbeda dengan nada sama tidak terbedakan, dan perbedaan konteks dalam satu kategori tidak tertangkap & Fitur jenis peristiwa dan representasi isi dokumen yang diuji bersama maupun tanpa fitur jenis peristiwa \\
     \hline
-    M2 & Target berupa harga mentah atau AR yang hanya dikoreksi IHSG & Pengaruh berita tercampur dengan pengaruh pasar dan sektor & CAR dengan model dua faktor \\
+    Target berupa harga mentah atau AR yang hanya dikoreksi IHSG & Pengaruh berita masih tercampur dengan pergerakan pasar dan sektor & Target $CAR[0,+1]$ dengan model dua faktor (IHSG dan indeks sektoral IDX-IC) \\
     \hline
-    M3 & Peristiwa ditentukan secara manual & Pendekatan tidak dapat diterapkan pada berita baru & \emph{Classifier} jenis peristiwa otomatis \\
+    Peristiwa ditentukan secara manual dan pilihan \emph{classifier} otomatis pada berita saham berbahasa Indonesia belum teruji & Pendekatan tidak dapat diterapkan pada berita baru dan keunggulan \emph{classifier} pada dokumen panjang belum diketahui & \emph{Classifier} jenis peristiwa otomatis yang ditetapkan melalui perbandingan empiris \\
     \hline
-    M4 & Model prediksi dipilih tanpa perbandingan & Model yang paling sesuai untuk data BEI tidak diketahui & Perbandingan empat model regresi \\
+    Model prediksi dipilih tanpa perbandingan sistematis pada konfigurasi fitur teks yang setara & Konfigurasi fitur dan model regresi yang paling sesuai untuk data BEI tidak diketahui & Perbandingan empat model regresi lintas konfigurasi representasi teks dengan dan tanpa fitur jenis peristiwa \\
     \hline
-    M5 & Penjelasan prediksi hanya menggunakan satu metode XAI & Keandalan penjelasan tidak dapat diperiksa & Perbandingan tiga metode XAI \\
+    Penjelasan prediksi hanya menggunakan satu metode XAI & Kestabilan dan kesepakatan penjelasan tidak dapat diperiksa & Perbandingan tiga metode XAI pada keempat model regresi dari konfigurasi fitur terbaik \\
     \hline
-    M6 & Deteksi peristiwa otomatis bergantung pada LLM & Kinerja pada data historis dapat terlihat lebih baik dari seharusnya & \emph{Pipeline} prediksi tanpa LLM generatif \\
+    Deteksi peristiwa otomatis pada sebagian studi terbaru menempatkan LLM secara langsung di dalam \emph{pipeline} utama & Kinerja historis dapat meningkat secara semu akibat \emph{look-ahead bias} dan sulit direproduksi & \emph{Pipeline} prediksi tanpa LLM generatif, dengan LLM dibatasi pada tahap pelabelan data latih di luar \emph{pipeline} prediksi disertai mitigasi bias \\
     \hline
   \end{tabularx}
 \end{table}
@@ -76,275 +81,279 @@ Masalah pada kedua jalur tersebut dirangkum pada Tabel~\ref{tab:masalah-kebutuha
 \section{Analisis Kebutuhan}
 \label{sec:analisis-kebutuhan}
 
-Penelitian ini tidak membangun sistem atau prototipe aplikasi. Oleh karena itu, kebutuhan pada subbab ini dirumuskan sebagai kemampuan yang harus dimiliki \emph{pipeline} penelitian dan sifat yang harus dipenuhi oleh prosesnya. Setiap kebutuhan diberi kode dan dipetakan ke tujuan penelitian pada Bab~\ref{chap:pendahuluan}, yaitu T1 sampai T5 sesuai urutan tujuan, agar keterkaitan antara masalah, kebutuhan, dan tujuan dapat ditelusuri.
+Berdasarkan permasalahan penelitian yang telah diuraikan pada Subbab~\ref{sec:kondisi-saat-ini}, kebutuhan pada subbab ini dirumuskan sebagai kemampuan yang perlu dipenuhi dalam eksperimen penelitian beserta syarat kualitas yang menjaga keabsahan hasil perbandingan. Perumusan kebutuhan tersebut diturunkan dari tujuan penelitian pada Bab~\ref{chap:pendahuluan} dan mencakup identifikasi masalah pengguna, kebutuhan fungsional, serta kebutuhan nonfungsional.
 
 \subsection{Identifikasi Masalah Pengguna}
 \label{subsec:masalah-pengguna}
 
-Hasil penelitian ini memiliki dua kelompok pengguna. Kelompok pertama adalah peneliti di bidang keuangan dan pemrosesan bahasa alami. Kelompok ini membutuhkan dataset berita berbahasa Indonesia yang berlabel jenis peristiwa serta hasil perbandingan model yang dapat direproduksi. Saat ini, dataset berlabel yang tersedia untuk bahasa Indonesia sebagian besar berupa dataset sentimen, dan penelitian sebelumnya belum membandingkan model maupun metode XAI pada target \emph{abnormal return} emiten BEI (masalah M1, M4, dan M5).
-
-Kelompok kedua adalah analis dan investor yang membaca berita untuk mengambil keputusan. Kelompok ini membutuhkan perkiraan dampak suatu berita yang sudah dipisahkan dari pergerakan IHSG dan sektor, karena harga emiten dapat turun hanya karena pasar atau sektornya sedang melemah (masalah M2). Selain perkiraan dampak, pengguna juga perlu mengetahui faktor yang mendasari perkiraan tersebut agar hasil model dapat dinilai dan tidak diterima begitu saja. Kebutuhan ini berkaitan dengan masalah M3 dan M5, karena penjelasan hanya bermakna apabila jenis peristiwa terdeteksi secara otomatis dan penjelasannya konsisten antarmetode.
+Hasil penelitian ini ditujukan bagi dua kelompok pengguna utama dengan kebutuhan informasi sebagai berikut:
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{Peneliti di bidang keuangan komputasional dan pemrosesan bahasa alami berbahasa Indonesia} 
+  
+  Kelompok ini membutuhkan \emph{dataset} berita saham Indonesia berlabel jenis peristiwa yang disusun dengan alur pengendalian bias, bukti empiris perbandingan \emph{classifier} jenis peristiwa pada teks berita, serta perbandingan konfigurasi representasi isi dokumen, model regresi, dan metode XAI yang dapat direproduksi. Ketersediaan \emph{dataset} publik berbahasa Indonesia selama ini didominasi oleh data sentimen atau terjemahan unggahan media sosial, sehingga bukti empiris lintas komponen tersebut masih terbatas.
+  \item \textbf{Analis dan investor pasar modal Indonesia} 
+  
+  Kelompok yang memanfaatkan berita sebagai bahan pertimbangan ini membutuhkan perkiraan dampak berita yang sudah dipisahkan dari pergerakan IHSG dan indeks sektoralnya, sebab harga saham suatu emiten dapat melemah semata-mata karena tekanan pasar atau sektor meskipun tidak ada peristiwa negatif pada perusahaan tersebut. Selain nilai perkiraan dampak, analis dan investor memerlukan penjelasan yang konsisten dan mudah dibaca mengenai kontribusi jenis peristiwa, isi berita, sentimen, dan kondisi pasar agar keluaran model dapat dinilai secara kritis.
+\end{enumerate}
 
 \subsection{Kebutuhan Fungsional}
 \label{subsec:kebutuhan-fungsional}
 
-Kebutuhan fungsional menggambarkan tahapan yang harus dapat dijalankan oleh \emph{pipeline} penelitian, mulai dari pengumpulan data sampai penjelasan prediksi. Daftar kebutuhan fungsional ditunjukkan pada Tabel~\ref{tab:kebutuhan-fungsional}. Kebutuhan KF-01 sampai KF-05 berkaitan dengan penyusunan dataset dan target, KF-06 dan KF-07 berkaitan dengan pelabelan jenis peristiwa, sedangkan KF-08 sampai KF-12 berkaitan dengan fitur, model, evaluasi, dan XAI.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Kebutuhan fungsional \emph{pipeline} penelitian}
-  \label{tab:kebutuhan-fungsional}
-  \small
-  \begin{tabularx}{\textwidth}{| c | X | c |}
-    \hline
-    \textbf{Kode} & \textbf{Kebutuhan} & \textbf{Tujuan} \\
-    \hline
-    KF-01 & Mengumpulkan berita dari CNBC Indonesia, Detik Finance, dan CNN Indonesia Ekonomi beserta waktu terbit sampai satuan menit & T1 \\
-    \hline
-    KF-02 & Mendeteksi emiten yang disebut dalam berita menggunakan kamus kode, nama, dan alias emiten, termasuk penanganan kode saham yang sama dengan kata umum & T1 \\
-    \hline
-    KF-03 & Menyaring pasangan berita dan emiten berdasarkan konstituen IDX80 yang berlaku pada tanggal berita terbit & T1 \\
-    \hline
-    KF-04 & Menentukan hari peristiwa (H0) dari waktu terbit, dengan berita yang terbit setelah perdagangan ditutup atau pada hari libur dialokasikan ke hari bursa berikutnya & T1 \\
-    \hline
-    KF-05 & Menghitung AR dan $CAR[0,+1]$ dengan model dua faktor yang faktor sektornya diresidualisasi, serta versi yang hanya dikoreksi IHSG untuk peristiwa berskala sektor & T1 \\
-    \hline
-    KF-06 & Menyusun data berlabel jenis peristiwa, yaitu \emph{test set} sebanyak 500 berita yang dilabeli LLM lalu diverifikasi manual, serta data latih dari pra-label aturan kata kunci yang dikoreksi manual & T2 \\
-    \hline
-    KF-07 & Mengklasifikasikan seluruh berita ke dalam delapan kategori jenis peristiwa menggunakan \emph{classifier} terpilih & T2 \\
-    \hline
-    KF-08 & Membentuk fitur sentimen, keterlibatan emiten, intensitas, waktu terbit, dan kondisi pasar yang hanya menggunakan data sampai H-1 & T3 \\
-    \hline
-    KF-09 & Melatih dan menyetel Linear Regression, Random Forest, XGBoost, dan LightGBM menggunakan sampel dan kesempatan penyetelan yang setara & T3 \\
-    \hline
-    KF-10 & Mengevaluasi model menggunakan MAE, RMSE, dan ketepatan arah dengan zona netral, serta menguji signifikansi selisihnya dengan \emph{bootstrap} dan uji McNemar & T3 \\
-    \hline
-    KF-11 & Menghasilkan penjelasan SHAP, LIME, dan \emph{permutation importance}, lalu mengukur kestabilan, kesepakatan antarmetode, dan waktu komputasinya & T4 \\
-    \hline
-    KF-12 & Menyajikan kontribusi faktor berita dan kondisi pasar terhadap prediksi, baik secara global maupun untuk setiap berita & T5 \\
-    \hline
-  \end{tabularx}
-\end{table}
+Untuk menjawab permasalahan penelitian, eksperimen yang dirancang harus mampu melakukan hal-hal berikut:
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{Mengidentifikasi berita emiten IDX80 beserta hari peristiwanya secara tepat.} Eksperimen mampu mendeteksi emiten yang dibahas dalam berita (termasuk membedakan kode saham yang sama dengan kata umum), menyaring berita sesuai daftar anggota IDX80 pada tanggal terbit, serta menentukan hari peristiwa (H0) mengikuti jam penutupan bursa yang berlaku.
+  \item \textbf{Mengukur dampak berita yang terpisah dari pergerakan pasar dan sektor.} Eksperimen mampu menghitung \emph{abnormal return} ($CAR[0,+1]$) dengan memisahkan pengaruh IHSG dan indeks sektoral IDX-IC, serta menyediakan perhitungan berbasis IHSG saja sebagai pembanding khusus untuk berita kebijakan dan regulasi.
+  \item \textbf{Mengklasifikasikan jenis peristiwa berita secara otomatis dan menyaring berita pergerakan harga.} Eksperimen mampu membandingkan dua \emph{classifier} (TF-IDF dengan SVM dan IndoBERT) pada sebelas kelas peristiwa, lalu menggunakan model terbaik untuk memberi label jenis peristiwa pada seluruh berita sekaligus mengeluarkan berita yang hanya melaporkan naik-turunnya harga saham.
+  \item \textbf{Mengekstraksi informasi isi berita secara utuh di luar label kategori dan sentimen.} Eksperimen mampu mengubah teks berita menjadi satu skor ringkas isi teks (baik dari TF-IDF maupun IndoBERT) dan menggabungkannya dengan fitur sentimen keuangan serta kondisi pasar sebelum berita terbit.
+  \item \textbf{Memprediksi besar dan arah \emph{abnormal return} serta membandingkan model dan konfigurasi fitur.} Eksperimen mampu melatih dan menguji empat model regresi (Linear Regression, Random Forest, XGBoost, dan LightGBM) lintas konfigurasi dengan dan tanpa fitur jenis peristiwa, lalu mengevaluasi besar galat maupun ketepatan arahnya secara statistik pada data uji 2025.
+  \item \textbf{Menjelaskan kontribusi faktor prediksi sekaligus membandingkan keandalan metode XAI.} Eksperimen mampu menghasilkan penjelasan global maupun per berita menggunakan SHAP, LIME, dan \emph{permutation importance}, kemudian membandingkan ketiganya dari sisi kesesuaian penjelasan dengan perilaku model, kestabilan, kesepakatan peringkat fitur, waktu komputasi, serta keselarasan dengan intuisi pasar modal.
+\end{enumerate}
 
 \subsection{Kebutuhan Nonfungsional}
 \label{subsec:kebutuhan-nonfungsional}
 
-Kebutuhan nonfungsional menentukan bagaimana \emph{pipeline} harus dijalankan agar hasil perbandingannya dapat dipercaya. Sebagian besar kebutuhan ini diturunkan dari kriteria keberhasilan serta batasan masalah pada Bab~\ref{chap:pendahuluan}. Daftar kebutuhan nonfungsional ditunjukkan pada Tabel~\ref{tab:kebutuhan-nonfungsional}.
+Agar hasil eksperimen dapat dipercaya dan dipertanggungjawabkan secara ilmiah, penelitian ini harus memenuhi syarat kualitas berikut:
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{Dapat diulang (\emph{reproducibility}).} Eksperimen harus dapat dijalankan ulang dan menghasilkan keluaran yang sama. Oleh karena itu, nilai acak (\emph{seed}), versi pustaka, bobot model, serta \emph{prompt} LLM dicatat dan disimpan tetap, sedangkan proses prediksi akhir tidak memakai LLM generatif.
+  \item \textbf{Bebas kebocoran data (\emph{data leakage}).} Model tidak boleh memakai informasi masa depan saat dilatih. Data dibagi urut berdasarkan waktu (latih 2021 sampai 2023, validasi 2024, dan uji 2025), fitur pasar hanya diambil sebelum hari berita terbit (sampai H-1), dan berita pergerakan harga dikeluarkan dari pemodelan regresi.
+  \item \textbf{Label yang andal dan tidak bias.} LLM hanya dipakai untuk membantu pelabelan data latih dengan pemeriksaan sampel oleh manusia, sedangkan seluruh 500 berita data uji dilabeli sepenuhnya secara manual tanpa saran LLM agar penilaian kinerja model tetap objektif.
+  \item \textbf{Perbandingan yang adil.} Setiap model dan konfigurasi fitur yang dibandingkan harus diuji pada data, jumlah sampel, serta kesempatan penyetelan yang sama agar selisih kinerjanya benar-benar berasal dari perbedaan metode.
+  \item \textbf{Kepatuhan pengambilan data.} Pengambilan berita dari portal daring mematuhi aturan \texttt{robots.txt} dan ketentuan layanan situs terkait, sedangkan data indeks sektoral diunduh secara manual untuk keperluan riset tanpa menyebarkan ulang data mentahnya.
+  \item \textbf{Keterjangkauan komputasi.} Seluruh proses pelatihan model, pengolahan teks IndoBERT, hingga pengujian XAI harus cukup ringan untuk dijalankan pada komputer pribadi atau layanan GPU daring seperti Google Colab.
+  \item \textbf{Kemudahan interpretasi fitur.} Setiap fitur yang digunakan model harus memiliki makna yang jelas bagi manusia (seperti jenis peristiwa, sentimen, dan satu skor ringkas isi berita), bukan puluhan angka abstrak yang sulit dijelaskan saat dianalisis dengan metode XAI.
+\end{enumerate}
 
-\begin{table}[!htb]
-  \centering
-  \caption{Kebutuhan nonfungsional \emph{pipeline} penelitian}
-  \label{tab:kebutuhan-nonfungsional}
-  \small
-  \begin{tabularx}{\textwidth}{| c | l | X |}
-    \hline
-    \textbf{Kode} & \textbf{Aspek} & \textbf{Kebutuhan} \\
-    \hline
-    KNF-01 & Reproduktivitas & Seluruh tahapan dapat dijalankan ulang dengan hasil yang sama melalui \emph{seed} yang tetap, versi pustaka yang dicatat, dan bobot model yang disimpan. \emph{Pipeline} prediksi tidak menggunakan LLM generatif \\
-    \hline
-    KNF-02 & Bebas kebocoran data & Data dibagi secara kronologis dengan data uji periode 2025, fitur hanya menggunakan data sampai H-1, dan berita kategori pergerakan harga dikeluarkan dari data model \\
-    \hline
-    KNF-03 & Keandalan label & Seluruh label LLM pada \emph{test set} diverifikasi manual menggunakan pedoman anotasi. Kesepakatan antara label LLM dan label hasil verifikasi diukur dengan Cohen's kappa dengan target sekurang-kurangnya 0,6 \\
-    \hline
-    KNF-04 & Keadilan perbandingan & Keempat model menggunakan sampel, fitur, dan kesempatan penyetelan yang sama, sedangkan ketiga metode XAI diterapkan pada model dan data yang sama \\
-    \hline
-    KNF-05 & Kepatuhan pengambilan data & Pengambilan berita mematuhi robots.txt dan ketentuan layanan portal, memberi jeda 1 sampai 2 detik per halaman, dan hanya membagikan URL beserta label apabila dataset dipublikasikan \\
-    \hline
-    KNF-06 & Keterjangkauan komputasi & Seluruh tahapan dapat dijalankan pada komputer pribadi atau Google Colab \\
-    \hline
-    KNF-07 & Keterbacaan fitur & Setiap fitur memiliki arti yang dapat dibaca manusia, seperti kategori peristiwa, agar hasil XAI dapat diinterpretasikan \\
-    \hline
-  \end{tabularx}
-\end{table}
-
-Kebutuhan KNF-03 berkaitan langsung dengan peran LLM pada pelabelan \emph{test set} yang dibahas pada Subbab~\ref{subsec:penggunaan-llm}. Label hasil verifikasi menjadi label akhir untuk mengevaluasi \emph{classifier}. Nilai kappa (Persamaan~\ref{eq:kappa}) mengukur kesepakatan label LLM dengan label hasil verifikasi setelah dikoreksi terhadap kesepakatan yang terjadi secara kebetulan. Apabila nilainya rendah, definisi kategori pada pedoman anotasi perlu diperjelas sebelum \emph{test set} digunakan. Prosedur verifikasi secara rinci dibahas pada Bab~\ref{chap:desain-konsep-solusi}.
+Pemenuhan syarat bebas kebocoran data, keandalan label, perbandingan yang adil, serta kemudahan interpretasi fitur menjadi landasan utama dalam analisis pemilihan solusi pada Subbab~\ref{sec:pemilihan-solusi}. Rincian operasional seluruh kebutuhan tersebut serta pemetaannya ke kriteria keberhasilan dituangkan pada Bab~\ref{chap:desain-konsep-solusi}.
 
 \section{Analisis Sumber Data}
 \label{sec:analisis-sumber-data}
 
-Penelitian ini membutuhkan empat kelompok data, yaitu berita, harga saham dan indeks, data pendukung untuk penyaringan sampel, serta dataset berlabel yang sudah tersedia. Setiap sumber dinilai berdasarkan izin penggunaannya, ketersediaan data historis sejak 2021, dan kelengkapan informasi yang dibutuhkan oleh kebutuhan fungsional. Hasil analisis ini juga menunjukkan keterbatasan data yang harus ditangani pada tahap perancangan.
+Penelitian ini memerlukan empat kelompok data, yaitu artikel berita keuangan berbahasa Indonesia, data harga saham dan indeks, data pendukung penyaringan sampel, dan \emph{dataset} berlabel publik. Setiap sumber dinilai dari izin penggunaannya, ketersediaan data historis sejak 2021, dan kesesuaiannya dengan kebutuhan fungsional. Audit awal terhadap sumber-sumber ini juga menemukan beberapa keterbatasan teknis yang perlu ditangani pada tahap perancangan.
 
 \subsection{Sumber Berita}
 \label{subsec:sumber-berita}
 
-Portal berita dipilih berdasarkan tiga syarat. Portal harus mengizinkan pengambilan data otomatis melalui robots.txt dan ketentuan layanannya, menyediakan arsip berita per tanggal sejak 2021, dan mencatat waktu terbit berita sampai satuan menit. Syarat terakhir diperlukan oleh KF-04 karena hari peristiwa ditentukan dari jam terbit. Hasil penilaian terhadap sebelas portal ditunjukkan pada Tabel~\ref{tab:sumber-berita}.
+Portal berita dipilih berdasarkan tiga syarat. Pertama, portal mengizinkan pengambilan data otomatis menurut \texttt{robots.txt} dan ketentuan layanannya. Kedua, portal menyediakan arsip berita per tanggal sejak 2021. Ketiga, portal mencatat waktu terbit sampai satuan menit. Syarat ketiga diperlukan karena H0 ditentukan dari perbandingan waktu terbit dengan jam penutupan pasar reguler BEI, yaitu pukul 15.00 WIB sebelum 3 April 2023 dan pukul 16.00 WIB sejak tanggal tersebut \autocite{bei2023jam}. Hasil penilaian sepuluh portal berita ekonomi dan pasar modal ditunjukkan pada Tabel~\ref{tab:sumber-berita}.
 
 \begin{table}[!htb]
   \centering
   \caption{Hasil penilaian portal berita}
   \label{tab:sumber-berita}
   \small
+  \setstretch{1}
+  \renewcommand{\arraystretch}{1.12}
   \begin{tabularx}{\textwidth}{| l | c | X |}
     \hline
-    \textbf{Portal} & \textbf{Keputusan} & \textbf{Alasan} \\
+    \multicolumn{1}{|c|}{\textbf{Portal}} & \textbf{Keputusan} & \centering\arraybackslash\textbf{Alasan} \\
     \hline
-    CNBC Indonesia & Digunakan & Robots.txt mengizinkan, arsip tersedia per tanggal, dan jam terbit tercantum pada URL \\
+    CNBC Indonesia & Digunakan & \texttt{robots.txt} mengizinkan, arsip tersedia per tanggal, dan jam terbit sampai menit tercantum pada URL \\
     \hline
-    Detik Finance & Digunakan & Robots.txt mengizinkan dan arsip per tanggal tersedia sejak 2021 \\
+    Detik Finance & Digunakan & \texttt{robots.txt} mengizinkan, arsip per tanggal tersedia sejak 2021, dan waktu terbit sampai menit tercantum pada halaman artikel \\
     \hline
-    CNN Indonesia Ekonomi & Digunakan & Robots.txt mengizinkan, arsip tersedia per tanggal, dan jam terbit tercantum pada URL \\
+    CNN Indonesia Ekonomi & Digunakan & \texttt{robots.txt} mengizinkan, arsip tersedia per tanggal, dan jam terbit sampai menit tercantum pada URL \\
     \hline
     IDX Channel & Tidak digunakan & Arsip historis per tanggal tidak tersedia \\
     \hline
-    Kontan dan Kompas & Tidak digunakan & Robots.txt atau ketentuan layanan melarang \emph{scraping}, \emph{text and data mining}, dan pengembangan ML tanpa izin tertulis \\
+    Kontan dan Kompas & Tidak digunakan & \texttt{robots.txt} atau ketentuan layanan melarang \emph{scraping}, \emph{text and data mining}, dan pengembangan \emph{machine learning} tanpa izin tertulis \\
     \hline
     EmitenNews & Tidak digunakan & Melarang bot dan \emph{crawler} tanpa izin \\
     \hline
-    Antara & Tidak digunakan & Melarang reproduksi tanpa izin tertulis \\
+    Antara & Tidak digunakan & Melarang penggandaan konten tanpa izin tertulis \\
     \hline
     Investor.id & Tidak digunakan & Melarang penyebaran ulang tanpa izin \\
     \hline
-    Tempo & Tidak digunakan & Menyatakan larangan penggunaan untuk pelatihan AI (\texttt{ai-train=no}) \\
+    Tempo & Tidak digunakan & Melarang penggunaan untuk pelatihan AI \\
     \hline
-    Bisnis.com & Tidak digunakan & Akses otomatis diblokir dan sebagian konten berbayar \\
+    Bisnis.com & Tidak digunakan & Sebagian konten berbayar \\
     \hline
   \end{tabularx}
 \end{table}
 
-CNBC Indonesia dan CNN Indonesia mencantumkan ketentuan bahwa konten digunakan untuk keperluan pribadi dan nonkomersial, tanpa larangan khusus terhadap \emph{scraping} atau pelatihan AI. Penggunaan teks berita untuk penelitian juga mengacu pada UU Nomor 28 Tahun 2014 tentang Hak Cipta Pasal 44 ayat (1) huruf a, yang menyatakan bahwa penggunaan untuk kepentingan penelitian tidak dianggap sebagai pelanggaran selama sumbernya disebutkan dan tidak merugikan kepentingan wajar pencipta. Oleh karena itu, teks lengkap hanya digunakan untuk keperluan penelitian, dan dataset yang dibagikan hanya memuat URL beserta label. Selain itu, Detik Finance mencakup berita ekonomi secara umum, sehingga proporsi berita yang menyebut emiten IDX80 kemungkinan lebih kecil dibandingkan dua portal lainnya. Jumlah berita emiten dari ketiga portal baru dapat dipastikan setelah audit data dilakukan.
+CNBC Indonesia dan CNN Indonesia membatasi penggunaan konten untuk keperluan pribadi dan nonkomersial, tanpa larangan khusus terhadap pengambilan data otomatis atau penelitian \emph{machine learning}. Penggunaan teks berita untuk penelitian juga mengacu pada Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta Pasal 44 ayat (1) huruf a, yang menyatakan bahwa pemanfaatan untuk penelitian tidak dianggap pelanggaran selama sumbernya disebutkan dan tidak merugikan kepentingan pencipta. Karena itu, artikel hanya diolah secara lokal, dan \emph{dataset} yang dibagikan hanya berisi URL dan label anotasi. Detik Finance lebih banyak meliput isu ekonomi umum, sehingga proporsi beritanya yang menyebut emiten IDX80 diperkirakan lebih kecil daripada dua portal lain. Jumlah artikel aktual dari ketiga portal baru dipastikan pada tahap audit korpus.
 
 \subsection{Data Harga Saham, IHSG, dan Indeks Sektoral}
 \label{subsec:sumber-harga}
 
-Perhitungan $CAR[0,+1]$ dengan model dua faktor membutuhkan tiga jenis data harga harian, yaitu harga emiten, IHSG, dan indeks sektoral IDX-IC (Subbab~\ref{subsec:idxic-indeks-sektoral}). Ketersediaan setiap sumber ditunjukkan pada Tabel~\ref{tab:sumber-harga}.
+Perhitungan $CAR[0,+1]$ dengan model dua faktor membutuhkan harga penutupan harian yang disesuaikan untuk saham emiten, IHSG, dan sebelas indeks sektoral IDX-IC (Subbab~\ref{subsec:idxic-indeks-sektoral}). Sumbernya dirangkum pada Tabel~\ref{tab:sumber-harga}.
 
-\begin{table}[!htb]
-  \centering
-  \caption{Ketersediaan sumber data harga}
-  \label{tab:sumber-harga}
-  \small
-  \begin{tabularx}{\textwidth}{| >{\raggedright\arraybackslash}p{3.2cm} | >{\raggedright\arraybackslash}p{2.6cm} | >{\raggedright\arraybackslash}p{2.1cm} | X |}
-    \hline
-    \textbf{Data} & \textbf{Sumber} & \textbf{Status} & \textbf{Catatan} \\
-    \hline
-    Harga emiten aktif & yfinance & Tersedia & Juni 2020 sampai Desember 2025, sudah disesuaikan terhadap \emph{stock split} dan dividen \\
-    \hline
-    Harga emiten \emph{delisting} atau suspensi panjang & yfinance & Tidak tersedia & Contohnya WSKT dan SRIL \\
-    \hline
-    Harga emiten \emph{delisting} (alternatif) & GitHub \texttt{wildangunawan} & Tersedia dengan catatan & Lisensi CC BY-NC 4.0, data berhenti pada 21 Februari 2025 \\
-    \hline
-    IHSG & yfinance & Tersedia & Lengkap untuk seluruh periode \\
-    \hline
-    Indeks sektoral IDX-IC & yfinance & Tidak tersedia & Hanya menyediakan harga terakhir tanpa riwayat \\
-    \hline
-    Indeks sektoral (10 sektor) & Investing.com & Perlu dipastikan & Unduhan riwayat memerlukan akun, rentang sejak 2021 belum dipastikan \\
-    \hline
-    IDXPROPERT & Investing.com & Belum ditemukan & Kode JKPROP merupakan indeks JASICA yang berhenti pada 30 April 2021 sehingga tidak dapat digunakan \\
-    \hline
-  \end{tabularx}
-\end{table}
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{3.0cm} | p{2.9cm} | p{6.6cm} |}
+  \caption{Sumber data harga yang digunakan}
+  \label{tab:sumber-harga} \\
+  \hline
+  \centering\arraybackslash\textbf{Data} & \centering\arraybackslash\textbf{Sumber} & \centering\arraybackslash\textbf{Keterangan} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Data} & \centering\arraybackslash\textbf{Sumber} & \centering\arraybackslash\textbf{Keterangan} \\
+  \hline
+  \endhead
+  Harga emiten aktif & yfinance & 26 Januari 2021 sampai awal Januari 2026, sudah disesuaikan terhadap \emph{stock split} dan dividen. Data sebenarnya tersedia sejak Juni 2020, tetapi periodenya diselaraskan dengan indeks sektoral \\
+  \hline
+  Harga emiten \emph{delisting} (alternatif) & GitHub \texttt{wildangunawan} & Lisensi CC BY-NC 4.0, data berhenti pada 21 Februari 2025 \\
+  \hline
+  IHSG & yfinance & Lengkap hingga awal Januari 2026 dan dipakai sebagai kalender acuan hari bursa \\
+  \hline
+  Indeks sektoral IDX-IC & Investing.com & Sebelas sektor tersedia harian hingga awal Januari 2026. Berkas CSV diunduh manual dengan akun gratis tanpa otomatisasi dan diolah secara lokal karena komersialisasi data dilarang \\
+  \hline
+  Validasi indeks sektoral (2021 sampai 2026) & \emph{Digital Statistic}, statistik bulanan, dan lembar fakta BEI (\texttt{idx.co.id}) & \emph{Digital Statistic} mencakup tiga tahun terakhir (2024 sampai 2026), sedangkan statistik bulanan dan lembar fakta dipakai untuk 2021 sampai 2023. Sumber dan tanggal akses dicantumkan \\
+  \hline
+\end{longtable}
+\endgroup
 
-Data dari GitHub \texttt{wildangunawan} hanya digunakan untuk emiten yang tidak tersedia di yfinance. Hasil pemeriksaan pada saham BBCA, yang melakukan \emph{stock split} 1:5 pada 13 Oktober 2021, menunjukkan bahwa kolom \texttt{close} tidak disesuaikan, sedangkan kolom \texttt{previous} sudah disesuaikan oleh BEI. Oleh karena itu, \emph{return} dari sumber ini dihitung sebagai \texttt{close}/\texttt{previous} $-\,1$, bukan dari dua harga penutupan berturut-turut. Dividen tunai pada sumber ini juga tidak disesuaikan, sehingga tanggal \emph{ex-dividend} perlu ditandai. Karena sumber ini tidak resmi, beberapa tanggal acak perlu dicocokkan dengan data yfinance sebelum digunakan.
+Data GitHub \texttt{wildangunawan} hanya dipakai untuk emiten yang riwayat harganya tidak tersedia di yfinance. Pemeriksaan pada BBCA, yang melakukan \emph{stock split} 1:5 pada 13 Oktober 2021, menunjukkan bahwa kolom \texttt{close} pada sumber ini belum disesuaikan, sedangkan kolom \texttt{previous} sudah disesuaikan oleh BEI. Oleh karena itu, \emph{return} harian dari sumber ini dihitung sebagai \texttt{close} dibagi \texttt{previous} dikurangi satu. Dividen tunai juga belum disesuaikan, sehingga tanggal \emph{ex-dividend} perlu ditandai dan sejumlah tanggal acak dicocokkan dengan yfinance sebelum data dipakai.
 
-Keterbatasan yang paling berpengaruh adalah riwayat indeks sektoral. Apabila riwayat indeks sektoral tidak dapat diperoleh dari Investing.com, urutan alternatif yang digunakan adalah mencari sumber lain seperti halaman Ringkasan Indeks BEI atau basis data yang tersedia melalui kampus, kemudian menghitung indeks sektor sendiri dari saham anggotanya dengan bobot kapitalisasi pasar \emph{free float} sesuai metodologi indeks sektoral BEI. Indeks yang dihitung sendiri divalidasi menggunakan \emph{return} bulanan pada lembar fakta indeks BEI. Rata-rata sederhana dengan bobot sama hanya digunakan sebagai cadangan terakhir. Kembali ke \emph{market model} dihindari karena koreksi sektor merupakan bagian yang membedakan penelitian ini dari penelitian sebelumnya.
-
-% TODO: perbarui setelah ada jawaban dosen mengenai akses kampus ke Bloomberg/Refinitiv.
+Seri indeks sektoral dari Investing.com dipakai mulai 26 Januari 2021. Audit data menemukan beberapa anomali yang dibersihkan saat prapemrosesan. Baris hari libur palsu (26 Desember 2023 dan 1 Mei 2024) dibuang dengan menyelaraskan kalender terhadap IHSG (\texttt{\textasciicircum{}JKSE}). Hari bursa yang hilang pada 11 Mei 2022 untuk \texttt{JKPROPERT} ditangani secara eksplisit agar \emph{return} 12 Mei 2022 tidak menjadi \emph{return} dua hari. Kolom volume indeks tidak konsisten sehingga diabaikan. Investing.com hanya melarang komersialisasi data dan tidak mengatur penggunaan akademik. Karena itu, berkas CSV diunduh manual, diolah secara lokal, dan tidak didistribusikan ulang, termasuk sebagai lampiran. Seluruh seri indeks divalidasi silang terhadap data resmi BEI. Jika ditemukan ketidaksesuaian pada sektor tertentu, cadangannya adalah merekonstruksi indeks sektor dari saham anggotanya dengan bobot kapitalisasi pasar \emph{free float} sesuai metodologi BEI. Opsi untuk menggunakan \emph{market model} tanpa sektor tidak dipilih karena koreksi sektor adalah pembeda utama penelitian ini.
 
 \subsection{Data Pendukung}
 \label{subsec:data-pendukung}
 
-Selain berita dan harga, penelitian ini memerlukan beberapa data pendukung untuk menyaring dan membentuk sampel. Penyaringan pada KF-03 membutuhkan daftar konstituen IDX80 per periode (Subbab~\ref{subsec:idx80}). Daftar ini dihimpun dari pengumuman BEI dan pemberitaan. Evaluasi konstituennya dilakukan per semester sampai 2023, lalu per kuartal sejak 2024 \autocite{idx2024metodologi}, sehingga jumlah periode yang perlu dihimpun bertambah pada dua tahun terakhir. Untuk memasangkan emiten dengan indeks sektornya, diperlukan klasifikasi IDX-IC setiap emiten. Deteksi emiten pada KF-02 menggunakan kamus kode, nama, dan alias emiten yang disusun secara manual. Hari suspensi perdagangan (Subbab~\ref{subsec:auto-rejection-suspensi}) juga perlu diketahui agar sampel pada hari tersebut dapat dikeluarkan. Hari suspensi dapat diperkirakan dari hari dengan volume nol, lalu dicocokkan dengan pengumuman resmi BEI apabila diperlukan.
+Penyusunan sampel juga memerlukan empat data pendukung. Pertama, daftar konstituen IDX80 pada setiap periode evaluasi (Subbab~\ref{subsec:idx80}), yang dihimpun dari pengumuman BEI dan arsip pemberitaan. Evaluasi mayor IDX80 dilakukan per semester sampai 2023 dan per kuartal sejak 2024 \autocite{idx2024metodologi}. Kedua, tabel klasifikasi IDX-IC setiap emiten untuk memetakan emiten ke indeks sektoralnya \autocite{cnbc2021idxic}. Ketiga, kamus kode saham, nama resmi, singkatan, dan alias emiten yang disusun manual untuk mendeteksi emiten dalam berita. Keempat, daftar hari suspensi (Subbab~\ref{subsec:auto-rejection-suspensi}), yang diperkirakan dari volume nol lalu dicocokkan dengan pengumuman resmi BEI bila diperlukan.
 
-% TODO: perbarui setelah ada jawaban dosen mengenai IDX80 per periode dan penanganan emiten delisting.
-
-\subsection{Dataset Berlabel yang Tersedia}
+\subsection{\emph{Dataset} Berlabel yang Tersedia}
 \label{subsec:dataset-berlabel}
 
-Dataset berlabel jenis peristiwa untuk berita saham berbahasa Indonesia belum tersedia. Dataset yang paling dekat adalah dataset klasifikasi topik keuangan berbahasa Indonesia di Hugging Face \autocite{intanm2023topik}, yang berisi 21.107 teks dengan 20 topik dan berlisensi Apache-2.0. Dataset ini merupakan terjemahan dari dataset topik \emph{tweet} berita keuangan berbahasa Inggris, sehingga panjang dan gaya teksnya berbeda dengan artikel berita berbahasa Indonesia. Pemetaan kategori penelitian ini terhadap topik pada dataset tersebut ditunjukkan pada Tabel~\ref{tab:pemetaan-dataset}.
+Belum ada \emph{dataset} publik berita saham berbahasa Indonesia dengan label jenis peristiwa perusahaan yang sesuai dengan kebutuhan penelitian ini. \emph{Dataset} paling mendekati adalah klasifikasi topik keuangan berbahasa Indonesia di Hugging Face \autocite{intanm2023topik} yang berisi 21.107 teks dalam 20 kelas topik dengan lisensi Apache-2.0. \emph{Dataset} ini merupakan terjemahan \emph{dataset} topik \emph{tweet} berita keuangan berbahasa Inggris, sehingga panjang teks, gaya bahasa, dan fokus pasarnya berbeda dari artikel portal berita Indonesia. Pemetaan sebelas kelas rancangan terhadap 20 topik tersebut ditunjukkan pada Tabel~\ref{tab:pemetaan-dataset}.
 
 \begin{table}[!htb]
   \centering
-  \caption{Pemetaan kategori jenis peristiwa terhadap dataset topik keuangan}
+  \caption{Pemetaan sebelas kelas rancangan jenis peristiwa terhadap \emph{dataset} topik keuangan publik}
   \label{tab:pemetaan-dataset}
   \small
-  \begin{tabularx}{\textwidth}{| l | X | l |}
+  \setstretch{1}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{| p{3.1cm} | p{4.1cm} | X |}
     \hline
-    \textbf{Kategori penelitian} & \textbf{Topik pada dataset} & \textbf{Kesesuaian} \\
+    \centering\arraybackslash\textbf{Kelas penelitian} & \centering\arraybackslash\textbf{Topik pada \emph{dataset} publik} & \centering\arraybackslash\textbf{Kesesuaian} \\
     \hline
-    Laporan keuangan & Earnings & Sesuai \\
+    Laporan keuangan & \texttt{Earnings} & Sesuai \\
     \hline
-    Pergantian direksi & Personnel Change & Sesuai \\
+    Dividen dan \emph{buyback} & \texttt{Dividend} & Sebagian, belum mencakup \emph{buyback} \\
     \hline
-    Aksi korporasi & M\&A/Investments, Dividend, IPO & Sesuai setelah digabung \\
+    Merger dan akuisisi & \texttt{M\&A | Investments} & Sebagian, tercampur dengan berita investasi umum \\
     \hline
-    Hukum atau korupsi & Legal/Regulation & Tercampur dengan regulasi \\
+    Pendanaan & \texttt{IPO}, \texttt{Treasuries | Corporate Debt} & Sebagian, belum mencakup \emph{rights issue}, \emph{private placement}, dan restrukturisasi utang \\
     \hline
-    Kebijakan pemerintah & Legal/Regulation, Politics, Macro & Tercampur \\
+    Pergantian pengurus & \texttt{Personnel Change} & Sesuai \\
     \hline
-    Operasional & Company/Product News & Terlalu umum \\
+    Perkara hukum dan sanksi & \texttt{Legal | Regulation} & Tercampur dengan berita regulasi umum \\
+    \hline
+    Kebijakan dan regulasi & \texttt{Legal | Regulation}, \texttt{Politics}, \texttt{Macro}, \texttt{Fed | Central Banks} & Tercampur dengan politik dan makroekonomi global \\
+    \hline
+    Operasional & \texttt{Company | Product News} & Sebagian, tercampur dengan promosi, profil, dan berita perusahaan umum \\
+    \hline
+    Rekomendasi analis dan peringkat & \texttt{Analyst Update} & Sebagian, berfokus pada pasar Amerika Serikat tanpa pemeringkatan kredit lokal \\
+    \hline
+    Pergerakan harga & \texttt{Stock Movement}, \texttt{Stock Commentary} & Sebagian, bercampur dengan komentar pasar umum \\
+    \hline
+    Lainnya & \texttt{General News | Opinion} & Sebagian, tanpa konteks lokal seperti \emph{rebalancing} indeks BEI \\
     \hline
   \end{tabularx}
 \end{table}
 
-Berdasarkan pemetaan tersebut, dataset topik keuangan hanya dapat digunakan sebagai data pemanasan sebelum model dilatih dengan data berita penelitian ini. Kategori hukum atau korupsi, kebijakan pemerintah, dan operasional tetap membutuhkan data latih yang dilabeli sesuai pedoman anotasi penelitian. Untuk fitur sentimen, tersedia dataset sentimen keuangan berbahasa Indonesia di Hugging Face dan dataset ID-SMSA, yaitu dataset sentimen teks pasar saham berbahasa Indonesia yang juga digunakan oleh \textcite{simanihuruk2025}. Kedua dataset tersebut dapat digunakan untuk \emph{fine-tuning} model sentimen.
+Hanya dua kelas yang memiliki padanan langsung, sehingga \emph{dataset} ini tidak dapat menggantikan data latih yang dilabeli sesuai pedoman anotasi penelitian. \emph{Dataset} ini juga tidak dipakai sebagai \emph{fine-tuning} awal IndoBERT pada Eksperimen 1. Jika dipakai, IndoBERT akan menerima contoh berlabel tambahan yang tidak diberikan kepada TF-IDF dengan SVM, sehingga perbandingannya menjadi tidak adil. Kedua \emph{classifier} dilatih dengan data latih yang identik, dan \emph{dataset} eksternal hanya relevan untuk pengujian tambahan yang terpisah. Untuk fitur sentimen, yang tidak menjadi objek perbandingan \emph{classifier}, \emph{dataset} sentimen keuangan berbahasa Indonesia \autocite{maharani2023} dan ID-SMSA yang dipakai \textcite{simanihuruk2025} tetap dapat digunakan untuk \emph{fine-tuning} IndoBERT sentimen keuangan.
 
 \subsection{Keterbatasan Data dan Implikasinya}
 \label{subsec:keterbatasan-data}
 
-Analisis terhadap sumber data menghasilkan beberapa keterbatasan yang memengaruhi kebutuhan penelitian. Keterbatasan tersebut beserta implikasinya ditunjukkan pada Tabel~\ref{tab:keterbatasan-data}. Rencana mitigasi dan jadwal penanganannya dibahas pada Bab~\ref{chap:rencana-selanjutnya}.
+Keterbatasan data yang ditemukan dari keempat kelompok sumber beserta implikasinya terhadap rancangan penelitian dirangkum pada Tabel~\ref{tab:keterbatasan-data}. Rencana mitigasi risikonya diuraikan pada Bab~\ref{chap:rencana-selanjutnya}.
 
-\begin{table}[!htb]
-  \centering
-  \caption{Keterbatasan data dan implikasinya terhadap kebutuhan}
-  \label{tab:keterbatasan-data}
-  \small
-  \begin{tabularx}{\textwidth}{| X | X | c |}
-    \hline
-    \textbf{Keterbatasan} & \textbf{Implikasi} & \textbf{Kebutuhan} \\
-    \hline
-    Berita yang hanya melaporkan pergerakan harga memuat informasi H0 & Berita tersebut diberi kategori pergerakan harga dan dikeluarkan dari data model & KNF-02 \\
-    \hline
-    Sebagian kode saham sama dengan kata umum, seperti BUMI, BANK, dan MEGA & Kode dicocokkan hanya pada pola tertentu, misalnya ``(BBRI)'' atau ``saham BBRI'' & KF-02 \\
-    \hline
-    Indeks sektoral IDX-IC baru tersedia sejak Januari 2021 & Sampel berita dimulai sekitar Juli 2021 agar jendela estimasi terpenuhi & KF-05 \\
-    \hline
-    \emph{Return} IHSG dan indeks sektoral berkorelasi tinggi & Faktor sektor diresidualisasi terhadap IHSG (Subbab~\ref{sec:model-return}) & KF-05 \\
-    \hline
-    Batas \emph{auto rejection} membatasi pergerakan harga harian dan batasnya berubah selama periode penelitian & Target menggunakan jendela dua hari dan \emph{auto rejection} beruntun dicatat sebagai batasan & KF-05 \\
-    \hline
-    Hari suspensi tercatat dengan volume nol dan harga tetap & Sampel pada hari suspensi dikeluarkan & KF-05 \\
-    \hline
-    Emiten keluar-masuk IDX80 dan sebagian mengalami \emph{delisting} & Penyaringan menggunakan IDX80 per periode, dan emiten tanpa data harga memadai dikeluarkan dengan jumlah yang dilaporkan & KF-03 \\
-    \hline
-    Pembagian data secara acak dapat membocorkan informasi masa depan & Data dibagi secara kronologis & KNF-02 \\
-    \hline
-  \end{tabularx}
-\end{table}
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{6.0cm} | p{6.5cm} |}
+  \caption{Keterbatasan data dan implikasinya}
+  \label{tab:keterbatasan-data} \\
+  \hline
+  \centering\arraybackslash\textbf{Keterbatasan} & \centering\arraybackslash\textbf{Implikasi} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Keterbatasan} & \centering\arraybackslash\textbf{Implikasi} \\
+  \hline
+  \endhead
+  Berita yang hanya melaporkan pergerakan harga memuat informasi H0 & Diberi kelas pergerakan harga dan dikeluarkan dari seluruh eksperimen regresi oleh \emph{classifier} terpilih ($C^*$) \\
+  \hline
+  Sebagian kode saham sama dengan kata umum, seperti BUMI, BANK, dan MEGA & Kode hanya dicocokkan pada pola kontekstual, misalnya ``(BBRI)'' atau ``saham BBRI'' \\
+  \hline
+  Jam penutupan pasar reguler BEI berubah dari 15.00 WIB menjadi 16.00 WIB sejak 3 April 2023 \autocite{bei2023jam} & H0 ditentukan dengan jam penutupan yang berlaku pada tanggal terbit berita \\
+  \hline
+  Indeks sektoral IDX-IC baru berlaku sejak 25 Januari 2021. Seri Investing.com memuat sambungan JASICA lama pada \texttt{JKFINANCE} dan \texttt{JKINFRA}, hari libur palsu, hari hilang, dan volume yang tidak konsisten & Seri indeks dipotong mulai 26 Januari 2021 sehingga sampel berita dimulai sekitar 10 Agustus 2021 agar riwayat 130 hari bursa (jendela estimasi 120 hari dan jeda 10 hari) terpenuhi. Kalender diselaraskan dengan IHSG, volume diabaikan, hari hilang ditangani eksplisit, dan seluruh seri divalidasi silang dengan data BEI \\
+  \hline
+  \emph{Return} IHSG dan indeks sektoral berkorelasi tinggi & Faktor sektor diresidualisasi terhadap IHSG (Subbab~\ref{sec:model-return}) \\
+  \hline
+  Batas \emph{auto rejection} membatasi pergerakan harian dan besarannya berubah beberapa kali pada 2021 sampai 2025 \autocite{bei2023jam,kompas2025arb} & Target dihitung pada jendela dua hari ($CAR[0,+1]$), dan \emph{auto rejection} beruntun dicatat sebagai batasan \\
+  \hline
+  Hari suspensi tercatat dengan volume nol dan harga tetap & Sampel yang H0 atau H+1-nya jatuh pada hari suspensi dikeluarkan \\
+  \hline
+  Emiten keluar masuk IDX80 dan sebagian mengalami \emph{delisting} & Penyaringan memakai daftar IDX80 per periode. Emiten tanpa data harga memadai dikeluarkan dan jumlahnya dilaporkan \\
+  \hline
+  Panjang artikel dapat melampaui batas 512 token IndoBERT \autocite{mukti2026} & TF-IDF dengan SVM dan IndoBERT diuji langsung pada Eksperimen 1, dan representasi IndoBERT diekstraksi dengan \emph{sliding-window chunking} ber-\emph{overlap} \\
+  \hline
+  Pembagian acak, duplikasi lintas portal, prediksi \emph{in-sample}, dan proyeksi teks yang menyentuh data uji dapat membocorkan informasi & Data dibagi kronologis, data latih dideduplikasi terhadap data uji, prediksi $C^*$ dan proyeksi teks pada data latih dibentuk secara \emph{out-of-fold}, dan kosakata TF-IDF hanya di-\emph{fit} pada data latih \\
+  \hline
+\end{longtable}
+\endgroup
 
 \section{Analisis Pemilihan Solusi}
 \label{sec:pemilihan-solusi}
 
-Sebagian komponen solusi sudah ditetapkan sebagai objek perbandingan dalam eksperimen, sehingga tidak dipilih pada bab ini. Empat model regresi yang dibandingkan dipilih berdasarkan kajian pada Subbab~\ref{sec:model-regresi} dan Subbab~\ref{subsec:perbandingan-model-return}, sedangkan tiga metode XAI dipilih berdasarkan kajian pada Subbab~\ref{sec:xai}. Model dua faktor sebagai dasar perhitungan \emph{abnormal return} juga sudah dibandingkan dengan model \emph{return} lainnya pada Tabel~\ref{tab:model-return}. Komponen yang masih perlu dipilih adalah cara penggunaan LLM dalam penelitian dan \emph{classifier} jenis peristiwa.
+Subbab ini memetakan alternatif solusi untuk setiap komponen penelitian, lalu menetapkan solusi untuk keputusan desain yang harus diambil sebelum perancangan.
 
 \subsection{Alternatif Solusi}
 \label{subsec:alternatif-solusi}
 
-\subsubsection{Penggunaan LLM dalam Penelitian}
-\label{subsec:penggunaan-llm}
+Alternatif solusi dibagi menjadi dua kelompok. Kelompok pertama adalah komponen yang pemenangnya ditentukan melalui eksperimen. Kelompok kedua adalah tiga keputusan desain yang perlu ditetapkan sebelum eksperimen dijalankan.
 
-Terdapat tiga alternatif penggunaan LLM. Alternatif pertama adalah menggunakan LLM sebagai \emph{classifier} di dalam \emph{pipeline}, yaitu untuk memberi label jenis peristiwa pada seluruh berita, seperti yang dilakukan oleh \textcite{dolphin2026} dan, melalui distilasi, oleh \textcite{kargarzadeh2026}. Alternatif ini membuat label bergantung pada model LLM yang dapat diperbarui oleh penyedianya, sehingga hasil penelitian sulit direproduksi. Jumlah berita yang besar juga membuat seluruh label tidak mungkin diverifikasi secara manual. Alternatif kedua adalah tidak menggunakan LLM sama sekali, sehingga \emph{test set} dilabeli dari awal oleh dua anotator manusia. Alternatif ini paling bebas dari pengaruh LLM, tetapi membutuhkan waktu pelabelan yang besar dan ketersediaan anotator kedua yang memahami domain pasar modal.
+\subsubsection{Komponen yang Diuji Langsung dalam Rangkaian Eksperimen}
+\label{subsubsec:komponen-diuji-eksperimen}
 
-Alternatif ketiga adalah menggunakan LLM sebagai pelabel awal untuk 500 berita \emph{test set}, kemudian seluruh labelnya diverifikasi secara manual. Seperti yang dibahas pada Subbab~\ref{subsec:anotasi}, LLM dapat menghasilkan label teks dengan akurasi yang lebih tinggi daripada pekerja \emph{crowdsourcing} \autocite{gilardi2023}, tetapi kinerjanya berbeda antartugas sehingga labelnya perlu divalidasi terhadap label manusia \autocite{pangakis2023}. Oleh karena itu, pada alternatif ketiga seluruh 500 label diverifikasi secara manual.
-
-Penelitian ini menggunakan alternatif ketiga sesuai arahan pembimbing. Pada alternatif ini, LLM hanya digunakan satu kali pada tahap penyusunan \emph{test set} dan tidak termasuk dalam \emph{pipeline} prediksi. LLM hanya membaca teks berita dan pedoman kategori, tanpa diberi informasi harga atau \emph{abnormal return}. Dengan demikian, risiko \emph{look-ahead bias} yang ditemukan oleh \textcite{gao2025} pada prediksi berbasis LLM tidak masuk ke dalam model. Label hasil verifikasi disimpan sebagai label tetap, sehingga tahapan setelahnya tetap dapat direproduksi sesuai KNF-01. Nama model, versi, \emph{prompt}, dan parameter LLM yang digunakan dicatat untuk keperluan pelaporan. Sumber label \emph{test set} juga berbeda dari sumber pra-label data latih, yaitu aturan kata kunci. Pemisahan ini mencegah \emph{classifier} terlihat baik hanya karena meniru pola aturan kata kunci yang juga membentuk label ujinya.
-
-\subsubsection{Classifier Jenis Peristiwa}
-\label{subsec:alternatif-classifier}
-
-Alternatif \emph{classifier} jenis peristiwa terdiri atas tiga pendekatan yang telah dibahas pada Bab~\ref{chap:studi-literatur}. Alternatif A1 adalah aturan kata kunci (Subbab~\ref{subsec:klasifikasi-aturan}). Pendekatan ini transparan dan tidak membutuhkan data latih, tetapi tidak dapat menangani variasi kata dan konteks kalimat. TF-IDF dengan Logistic Regression atau SVM (Subbab~\ref{subsec:tfidf}) menjadi alternatif A2, yang murah secara komputasi tetapi memperlakukan setiap kata secara terpisah. Alternatif A3, yaitu IndoBERT yang di-\emph{fine-tune} untuk klasifikasi (Subbab~\ref{subsec:indobert}), memahami konteks kalimat, tetapi pelatihannya membutuhkan GPU. Ketiga alternatif memiliki keluaran yang tetap untuk masukan yang sama setelah pelatihan, sehingga ketiganya sama-sama memenuhi KNF-01.
-
-Perbandingan A2 dan A3 didasarkan pada penelitian terdahulu yang menguji kedua pendekatan pada data dan tugas yang sama, seperti yang dirangkum pada Tabel~\ref{tab:literatur-classifier}. \textcite{putri2022} menemukan bahwa seluruh varian IndoBERT yang di-\emph{fine-tune} mengungguli seluruh \emph{classifier} berbasis vektor kata, termasuk \emph{bag-of-words} dan TF-IDF, dalam mendeteksi judul berita \emph{clickbait} pada dataset CLICK-ID. Hasil yang serupa diperoleh \textcite{suryaningtyas2025} pada artikel berita, dengan akurasi 92,50\% untuk IndoBERT dan 85,00\% untuk TF-IDF dengan SVM dalam membedakan berita hoaks dan berita asli. Untuk teks pasar saham berbahasa Indonesia, \textcite{simanihuruk2025} melaporkan akurasi 97,72\% untuk IndoBERT dan 90,22\% untuk SVM dengan fitur TF-IDF. \textcite{farihah2026} juga menemukan bahwa pada dataset SmSA, IndoBERT mencapai Macro-F1 83,77\%, sedangkan SVM dengan TF-IDF mencapai 71,68\%, dan selisih tersebut signifikan berdasarkan uji McNemar.
+Komponen yang diuji dalam rangkaian eksperimen, alternatif metode pada setiap komponen, dan cara pemenangnya ditentukan dirangkum pada Tabel~\ref{tab:alternatif-eksperimen}.
 
 \begin{table}[!htb]
   \centering
-  \caption{Penelitian terdahulu yang membandingkan TF-IDF dan IndoBERT}
+  \caption{Komponen yang diuji dalam rangkaian eksperimen beserta alternatif dan dasar penentuannya}
+  \label{tab:alternatif-eksperimen}
+  \small
+  \setstretch{1}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{| p{2.4cm} | p{2.0cm} | X | X |}
+    \hline
+    \centering\arraybackslash\textbf{Komponen} & \centering\arraybackslash\textbf{Tahap} & \centering\arraybackslash\textbf{Alternatif yang dibandingkan} & \centering\arraybackslash\textbf{Dasar penentuan} \\
+    \hline
+    \emph{Classifier} jenis peristiwa & Eksperimen 1 & TF-IDF dengan SVM dan IndoBERT yang di-\emph{fine-tune}. Aturan kata kunci tidak diuji karena cakupannya terbatas pada pola kata kunci yang ditulis & Selisih Macro-F1 pada 500 berita data uji emas melalui \emph{bootstrap}, dilengkapi uji McNemar. Jika selisihnya tidak terbukti, TF-IDF dengan SVM dipilih karena lebih sederhana. Pemenangnya dikunci sebagai $C^*$ \\
+    \hline
+    Representasi isi dokumen & Eksperimen 2 dan 3 & TF-IDF gabungan unigram dan bigram dengan \emph{sublinear term frequency}, serta IndoBERT pralatih tanpa pelatihan ulang dengan \emph{sliding-window chunking} dan \emph{mean pooling}. Keduanya diproyeksikan menjadi \texttt{skor\_isi\_teks} & MAE dan ketepatan arah pada data uji 2025, dibandingkan berpasangan untuk setiap model pada sampel yang sama \\
+    \hline
+    Fitur jenis peristiwa & Eksperimen 2 dan 3 & Model dengan fitur jenis peristiwa dari $C^*$ (Eksperimen 2) dan model tanpa fitur tersebut (Eksperimen 3). Sentimen IndoBERT tetap dipakai sebagai variabel kontrol & MAE dan ketepatan arah pada data uji 2025, dengan sampel yang identik antara kedua eksperimen \\
+    \hline
+    Model regresi & Eksperimen 2 dan 3 & Linear Regression, Random Forest, XGBoost, dan LightGBM & MAE sebagai metrik utama dan ketepatan arah pada data uji 2025. Ketiga model berbasis pohon diuji terhadap Linear Regression untuk Hipotesis H1 \\
+    \hline
+    Metode XAI & Konfigurasi terbaik dari Eksperimen 2 dan 3 & SHAP, LIME, dan \emph{permutation importance} pada keempat model regresi & Kesesuaian penjelasan dengan perilaku model (PGI dan PGU), kestabilan, kesepakatan peringkat fitur, waktu komputasi, dan keselarasan dengan intuisi pasar modal \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Komponen pertama adalah \emph{classifier} jenis peristiwa pada Eksperimen 1. Ada tiga pendekatan yang telah dibahas pada Bab~\ref{chap:studi-literatur}. Aturan kata kunci (Subbab~\ref{subsec:klasifikasi-aturan}) transparan dan tidak memerlukan data latih, tetapi kaku terhadap variasi redaksi dan tidak memahami konteks. TF-IDF dengan SVM (Subbab~\ref{subsec:tfidf}) efisien dan membaca seluruh dokumen tanpa batas panjang token, tetapi memperlakukan kata dan frasa pendek secara terpisah. IndoBERT yang di-\emph{fine-tune} (Subbab~\ref{subsec:indobert}) menangkap konteks dua arah melalui \emph{self-attention} \autocite{devlin2019}, tetapi dibatasi 512 token dan memerlukan GPU. Masukan IndoBERT disusun dari judul diikuti awal isi berita sampai 512 token, dengan opsi pemotongan dan perataan probabilitas jika galat terkonsentrasi pada artikel panjang. Ketiganya menghasilkan keluaran deterministik setelah dilatih atau aturannya ditetapkan.
+
+Aturan kata kunci tidak dipakai sebagai \emph{classifier} akhir karena label dari fungsi pelabelan berbasis aturan terbatas pada cakupan pola kata kuncinya \autocite{ratner2017}. Bukti perbandingan TF-IDF dengan SVM dan IndoBERT pada teks berbahasa Indonesia dirangkum pada Tabel~\ref{tab:literatur-classifier}. Pada empat studi pertama, IndoBERT selalu unggul. \textcite{putri2022} melaporkan semua varian IndoBERT mengungguli \emph{classifier} berbasis vektor kata pada judul berita \emph{clickbait}. \textcite{suryaningtyas2025} mencatat akurasi 92,50\% berbanding 85,00\% pada deteksi hoaks, \textcite{simanihuruk2025} mencatat 97,72\% berbanding 90,22\% pada sentimen pasar saham, dan \textcite{farihah2026} melaporkan Macro-F1 83,77\% berbanding 71,68\% pada SmSA dengan selisih yang terbukti secara statistik melalui uji McNemar.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Penelitian terdahulu yang membandingkan TF-IDF dan IndoBERT pada teks berbahasa Indonesia}
   \label{tab:literatur-classifier}
   \small
+  \setstretch{1}
+  \renewcommand{\arraystretch}{1.12}
   \begin{tabularx}{\textwidth}{| l | X | X | X |}
     \hline
-    \textbf{Penelitian} & \textbf{Tugas dan data} & \textbf{TF-IDF} & \textbf{IndoBERT} \\
+    \multicolumn{1}{|c|}{\textbf{Penelitian}} & \centering\arraybackslash\textbf{Tugas dan data} & \centering\arraybackslash\textbf{TF-IDF} & \centering\arraybackslash\textbf{IndoBERT} \\
     \hline
-    \textcite{putri2022} & Deteksi \emph{clickbait} pada judul berita (CLICK-ID) & Seluruh \emph{classifier} berbasis vektor kata lebih rendah & Seluruh varian \emph{fine-tuned} lebih unggul \\
+    \textcite{putri2022} & Deteksi \emph{clickbait} pada judul berita (CLICK-ID) & Seluruh \emph{classifier} berbasis vektor kata (termasuk TF-IDF dengan SVM) lebih rendah & Seluruh varian \emph{fine-tuned} lebih unggul \\
     \hline
     \textcite{suryaningtyas2025} & Deteksi hoaks pada 800 artikel berita & Akurasi 85,00\% (SVM) & Akurasi 92,50\% \\
     \hline
@@ -352,83 +361,161 @@ Perbandingan A2 dan A3 didasarkan pada penelitian terdahulu yang menguji kedua p
     \hline
     \textcite{farihah2026} & Sentimen SmSA IndoNLU & Macro-F1 71,68\% (SVM) & Macro-F1 83,77\% \\
     \hline
-    \textcite{mukti2026} & Risiko penipuan pada 13.541 teks berita dan media sosial & Macro-F1 0,9439 (SVM), lebih baik pada teks di atas 512 kata & Macro-F1 0,9586, lebih baik pada teks sampai 512 kata \\
+    \textcite{mukti2026} & Risiko penipuan pada 13.541 teks berita dan media sosial & Macro-F1 0,9439 (SVM), galat lebih rendah pada teks di atas 512 kata & Macro-F1 0,9586, unggul pada teks sampai 512 kata \\
     \hline
   \end{tabularx}
 \end{table}
 
-Keunggulan IndoBERT tidak berlaku pada semua kondisi. \textcite{mukti2026} menemukan bahwa IndoBERT secara keseluruhan lebih baik daripada SVM dengan TF-IDF, tetapi pada 84 dokumen yang lebih panjang dari 512 kata, tingkat kesalahan SVM (0,0238) lebih rendah daripada IndoBERT (0,0357). Penelitian tersebut menduga bahwa batas panjang masukan IndoBERT membuat informasi di bagian akhir dokumen tidak terbaca, sedangkan TF-IDF memanfaatkan seluruh isi dokumen. Temuan ini relevan karena artikel berita dapat melebihi batas tersebut. Oleh karena itu, bagian berita yang dijadikan masukan \emph{classifier} perlu ditentukan pada tahap perancangan di Bab~\ref{chap:desain-konsep-solusi}. Untuk A1, tidak ditemukan penelitian yang membandingkannya secara langsung dengan A2 atau A3. Namun, \textcite{ratner2017} menunjukkan bahwa label yang dihasilkan dari aturan masih mengandung kesalahan, sehingga aturan lebih tepat digunakan untuk membantu penyusunan data latih.
+Kelima studi tersebut belum mencakup klasifikasi multikelas peristiwa berita pasar modal Indonesia dengan sebelas kelas, banyak istilah teknis, dan beberapa kelas yang jarang. \textcite{mukti2026} juga memberi indikasi awal yang berlawanan. Walaupun Macro-F1 IndoBERT sedikit lebih tinggi (0,9586 berbanding 0,9439), pada 84 dokumen berbahasa Indonesia yang melebihi 512 kata tingkat galat TF-IDF dengan SVM lebih rendah daripada IndoBERT. Peristiwa utama berita saham memang sering sudah muncul di judul, sehingga batas 512 token lebih berpengaruh pada representasi isi dokumen utuh daripada pada klasifikasi. Meskipun begitu, tanpa bukti langsung pada berita saham Indonesia, memilih satu \emph{classifier} di atas kertas belum cukup kuat. Karena itu, kedua \emph{classifier} dibandingkan pada Eksperimen 1 dengan data latih berlabel LLM yang identik. \emph{Hyperparameter} diatur pada bagian validasi terpisah untuk menghindari bias seleksi \autocite{cawley2010}, lalu kedua model dibandingkan satu kali pada 500 berita data uji yang dilabeli manusia secara mandiri dengan Macro-F1, uji McNemar, dan \emph{bootstrap} Macro-F1. Jika selisihnya tidak terbukti secara statistik, dipilih model yang lebih sederhana dan efisien (Bab~\ref{chap:desain-konsep-solusi}). Pemenangnya dikunci sebagai \emph{classifier} terpilih ($C^*$) untuk melabeli seluruh berita dan menyaring berita pergerakan harga.
+
+Komponen kedua adalah representasi isi dokumen dan kombinasi fitur pada Eksperimen 2 dan 3. Label kategori hanya menangkap jenis kejadian secara garis besar dan dapat mengabaikan perbedaan konteks, pelaku, dan skala dampak di dalam satu kategori \autocite{li2025,lee2014}. Berita tentang prosedur pencegahan korupsi di perusahaan, penetapan direktur utama sebagai tersangka korupsi, dan perkara korupsi di tingkat cabang sama-sama masuk kelas perkara hukum dan sanksi, padahal reaksi pasarnya bisa sangat berbeda. Karena itu, Eksperimen 2 (dengan fitur jenis peristiwa) dan Eksperimen 3 (tanpa fitur jenis peristiwa, dengan fitur sentimen IndoBERT tetap sebagai variabel kontrol) membandingkan dua representasi isi dokumen. Representasi pertama adalah TF-IDF unigram dan bigram dengan \emph{sublinear term frequency}. Representasi kedua adalah IndoBERT pralatih yang tidak dilatih ulang (\emph{frozen feature extractor}), sehingga informasi kategori dari \emph{fine-tuning} kelas peristiwa tidak masuk ke Eksperimen 3. Untuk mengatasi batas 512 token \autocite{mukti2026}, representasi IndoBERT diekstraksi dengan \emph{sliding-window chunking} ber-\emph{overlap} dan \emph{mean pooling} berbobot \emph{attention mask} menjadi vektor dokumen 768 dimensi.
+
+Komponen ketiga adalah empat model regresi dan tiga metode XAI. Linear Regression, Random Forest, XGBoost, dan LightGBM dipilih berdasarkan Subbab~\ref{sec:model-regresi} dan Subbab~\ref{subsec:perbandingan-model-return}. SHAP, LIME, dan \emph{permutation importance} dipilih berdasarkan Subbab~\ref{sec:xai}. Model dua faktor sebagai dasar target $CAR[0,+1]$ sudah dibandingkan dengan model \emph{return} normal lainnya pada Tabel~\ref{tab:model-return}.
+
+\subsubsection{Alternatif Keputusan Desain Sebelum Eksperimen}
+\label{subsubsec:alternatif-keputusan-desain}
+
+Tiga keputusan desain perlu ditetapkan sebelum perancangan rinci.
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{Taksonomi jenis peristiwa.} Pilihannya adalah mengadopsi langsung taksonomi internasional pada Tabel~\ref{tab:taksonomi-peristiwa}, seperti \textcite{boudoukh2019}, SENTiVENT \autocite{jacobs2022}, atau EDT \autocite{zhou2021}, mengadopsi langsung 29 butir fakta material pada Pasal 6 POJK Nomor 31/POJK.04/2015 \autocite{pojk31_2015}, atau menyusun sebelas kelas adaptasi yang memakai struktur dua tingkat dan memisahkan kelas nonperistiwa.
+  \item \textbf{Peran LLM dalam pelabelan.} Alternatif pertama adalah memakai LLM langsung sebagai \emph{classifier} di dalam \emph{pipeline} prediksi seperti pada sebagian kajian global \autocite{dolphin2026}. Alternatif ini berisiko menimbulkan \emph{look-ahead bias} \autocite{gao2025}, sulit direproduksi ketika penyedia memperbarui model \autocite{tornberg2024}, dan belum tentu mengungguli \emph{supervised classifier} yang dilatih khusus \autocite{kristensen2025}. Alternatif kedua adalah tidak memakai LLM sama sekali, yaitu melabeli ribuan berita data latih dan 500 berita data uji secara manual atau memakai aturan kata kunci yang dikoreksi manusia. Pelabelan manual penuh membutuhkan waktu yang cukup lama. Alternatif ketiga adalah memakai LLM hanya untuk melabeli data latih di luar \emph{pipeline} prediksi dengan audit manusia, sementara 500 berita data uji dilabeli manusia secara mandiri tanpa pralabel atau saran LLM.
+  \item \textbf{Integrasi representasi isi dokumen ke model regresi.} Vektor TF-IDF berdimensi ribuan dan vektor IndoBERT 768 dimensi tidak tepat dimasukkan langsung ke model regresi tabular. Jumlah fiturnya jauh melebihi fitur pasar dan peristiwa, estimasi Linear Regression menjadi tidak stabil, dan penjelasan XAI sulit dibandingkan. Berdasarkan Subbab~\ref{subsec:representasi-dokumen}, ada dua alternatif. Alternatif pertama adalah proyeksi \emph{supervised} \emph{out-of-fold} menjadi satu skor teks (\texttt{skor\_isi\_teks}) yang mengadaptasi skor teks Lasso pada \textcite{wu2025}. Alternatif kedua adalah reduksi dimensi \emph{unsupervised}, yaitu NMF \autocite{lee2014} atau SVD untuk TF-IDF dan PCA untuk IndoBERT, menjadi $k$ komponen laten.
+\end{enumerate}
 
 \subsection{Analisis Penentuan Solusi}
-\label{subsec:penentuan-solusi}
+\label{subsec:analisis-penentuan-solusi}
 
-\emph{Classifier} jenis peristiwa ditentukan menggunakan matriks skor berbobot. Setiap alternatif diberi skor 1 sampai 3 pada setiap kriteria, dengan skor 3 menunjukkan alternatif yang paling mendukung kriteria tersebut. Skor tersebut dikalikan dengan bobot kriteria, lalu dijumlahkan untuk memperoleh skor total. Kriteria, bobot, dan skor setiap alternatif ditunjukkan pada Tabel~\ref{tab:matriks-classifier}.
+\paragraph*{Penetapan Sebelas Kelas Jenis Peristiwa.}
+Seperti dirangkum pada Tabel~\ref{tab:taksonomi-peristiwa}, tidak ada taksonomi yang dapat diadopsi utuh. Taksonomi \textcite{boudoukh2019} dan SENTiVENT \autocite{jacobs2022} terlalu rinci untuk data latih berskala beberapa ribu berita. \textcite{boudoukh2019} tidak memuat kebijakan dan regulasi, sedangkan SENTiVENT hanya mencakupnya sebagian melalui tipe makroekonomi. EDT \autocite{zhou2021} tidak mencakup perkara hukum dan pergantian pengurus. Sementara itu, 29 butir fakta material POJK menghasilkan terlalu banyak kelas jarang dan tidak mencakup rekomendasi analis maupun berita pergerakan harga. Karena itu, penelitian ini mengadaptasi struktur dua tingkat SENTiVENT. \emph{Classifier} hanya memprediksi satu kelas utama per berita, sedangkan subtipe dicantumkan di pedoman anotasi sebagai panduan konsistensi. Pemisahan kelas peristiwa dan nonperistiwa mengikuti \textcite{boudoukh2019} dan \textcite{kargarzadeh2026}, yang menyediakan kategori nonperistiwa seperti komentar pergerakan harga agar tidak mencemari analisis dampak. Sebelas kelas rancangan, terdiri atas sembilan kelas peristiwa dan dua kelas nonperistiwa, disajikan pada Tabel~\ref{tab:sebelas-kelas}.
+
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{2.2cm} | p{5.5cm} | p{1.9cm} | p{2.5cm} |}
+  \caption{Rancangan sebelas kelas jenis peristiwa beserta rujukan taksonomi dan perannya}
+  \label{tab:sebelas-kelas} \\
+  \hline
+  \centering\arraybackslash\textbf{Kelas} & \centering\arraybackslash\textbf{Cakupan utama dan contoh subtipe} & \centering\arraybackslash\textbf{Rujukan} & \centering\arraybackslash\textbf{Peran regresi} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Kelas} & \centering\arraybackslash\textbf{Cakupan utama dan contoh subtipe} & \centering\arraybackslash\textbf{Rujukan} & \centering\arraybackslash\textbf{Peran regresi} \\
+  \hline
+  \endhead
+  Laporan keuangan & Rilis laba atau rugi, pendapatan, beban, serta perubahan target atau proyeksi kinerja & B, S, K, P2 & Fitur \emph{one-hot} \\
+  \hline
+  Dividen dan \emph{buyback} & Pengembalian dana ke pemegang saham dalam bentuk dividen final, interim, atau khusus serta pembelian kembali saham & S, K, E, P1 & Fitur \emph{one-hot} \\
+  \hline
+  Merger dan akuisisi & Perubahan kepemilikan atau pengendalian, misalnya akuisisi, merger, divestasi, usaha patungan, \emph{holding} badan usaha milik negara (BUMN), dan transaksi pemegang saham besar & B, S, K, E, P1 & Fitur \emph{one-hot} \\
+  \hline
+  Pendanaan & Perubahan struktur modal atau utang melalui \emph{rights issue}, \emph{private placement}, obligasi, sukuk, pinjaman, restrukturisasi utang sukarela, dan penyertaan modal negara (PMN) & S, K, P1 & Fitur \emph{one-hot} \\
+  \hline
+  Pergantian pengurus & Pengangkatan, pemberhentian, dan pengunduran diri direksi atau komisaris & B, S, K, P1 & Fitur \emph{one-hot} \\
+  \hline
+  Perkara hukum dan sanksi & Proses hukum atau sanksi individual pada emiten atau pengurus, seperti penyidikan korupsi, gugatan, penundaan kewajiban pembayaran utang (PKPU) atau pailit, serta sanksi atau pencabutan izin oleh Otoritas Jasa Keuangan (OJK) maupun regulator lain akibat pelanggaran, di luar sanksi pergerakan harga & B, S, K, P1 & Fitur \emph{one-hot} \\
+  \hline
+  Kebijakan dan regulasi & Kebijakan pemerintah atau peraturan regulator (seperti OJK dan Bank Indonesia) yang berlaku umum bagi sektor atau pasar, antara lain terkait cukai, pajak, \emph{domestic market obligation} (DMO), larangan ekspor, harga eceran tertinggi (HET), tarif, dan aturan sektoral & Sebagian P1, S, K (adaptasi Indonesia) & Fitur \emph{one-hot} (ditambah CAR IHSG pelengkap) \\
+  \hline
+  Operasional & Kegiatan usaha inti dan gangguannya, seperti kontrak baru atau hilang, ekspansi pabrik, produk baru, volume produksi atau penjualan, mogok, dan bencana & B, S, K, E, P1 & Fitur \emph{one-hot} \\
+  \hline
+  Rekomendasi analis dan peringkat & Perubahan rekomendasi, target harga, atau peringkat kredit (misalnya Pefindo dan Fitch) bagi satu emiten & B, S, K & Fitur \emph{one-hot} \\
+  \hline
+  Pergerakan harga & Berita yang hanya melaporkan harga atau perdagangan, misalnya naik turun saham, \emph{auto rejection}, \emph{net buy} atau \emph{net sell} asing, \emph{unusual market activity} (UMA), suspensi akibat pergerakan harga, dan rangkuman saham harian multiemiten & B, S, K & Dikeluarkan (pencegahan kebocoran) \\
+  \hline
+  Lainnya & Berita di luar sepuluh kelas di atas, termasuk \emph{corporate social responsibility} (CSR), profil, opini, promosi, penggantian akuntan atau wali amanat, \emph{stock split} atau \emph{reverse split}, serta \emph{rebalancing} indeks & K, E, dan P1 (sebagian B dan S) & Kategori acuan \emph{one-hot} \\
+  \hline
+  \multicolumn{4}{|p{12.9cm}|}{\footnotesize \emph{Keterangan:} sembilan kelas pertama adalah kelas peristiwa dan dua kelas terakhir adalah kelas nonperistiwa. Kode rujukan: B adalah \textcite{boudoukh2019}, S adalah SENTiVENT \autocite{jacobs2022}, K adalah \textcite{kargarzadeh2026}, E adalah EDT \autocite{zhou2021}, P1 adalah POJK 31/POJK.04/2015 \autocite{pojk31_2015}, dan P2 adalah POJK 14/POJK.04/2022 \autocite{pojk14_2022}.} \\
+  \hline
+\end{longtable}
+\endgroup
+
+Tiga batas kelas perlu ditegaskan. Pertama, kelas kebijakan dan regulasi merupakan adaptasi untuk pasar Indonesia karena kebijakan sektoral dan aturan regulator, seperti cukai rokok, DMO, larangan ekspor komoditas, serta peraturan baru OJK dan Bank Indonesia, sering menggerakkan saham IDX80. Aturan umum dari pemerintah atau regulator masuk ke kelas ini. Sanksi atau pencabutan izin terhadap satu emiten masuk ke perkara hukum dan sanksi. Tindakan pemerintah sebagai pemegang saham, seperti PMN atau pembentukan \emph{holding} BUMN, masuk ke pendanaan atau merger dan akuisisi. Kedua, rekomendasi analis dan peringkat dimasukkan karena \textcite{boudoukh2019} menemukan kategori ini termasuk yang paling informatif terhadap volatilitas dan \emph{return}. Kelas ini dibatasi pada rekomendasi atau peringkat untuk satu emiten, sedangkan rangkuman rekomendasi harian multiemiten masuk ke pergerakan harga. Ketiga, \emph{rebalancing} indeks (misalnya masuk atau keluarnya emiten dari LQ45, IDX80, atau MSCI) dan \emph{stock split} dimasukkan ke kelas lainnya. \emph{Stock split} tidak menghimpun modal maupun mengubah struktur utang dan ekuitas, sedangkan \emph{rebalancing} indeks belum memiliki kategori baku pada taksonomi rujukan.
+
+Ketidakseimbangan jumlah contoh antarkelas juga perlu diantisipasi. Macro-F1 (Persamaan~\ref{eq:f1-macro}) memberi bobot setara pada setiap kelas, sehingga kelas dengan contoh terlalu sedikit menghasilkan estimasi F1 dan koefisien regresi yang tidak stabil. Oleh karena itu, aturan penggabungan ditetapkan sejak awal dan diterapkan setelah LLM terpilih melabeli seluruh data latih (Agustus 2021 sampai Desember 2023) dan sebelum \emph{classifier} dilatih. Batas 30 contoh diperiksa pada masing-masing kelas. Jika salah satu dari kelas dividen dan \emph{buyback}, merger dan akuisisi, atau pendanaan memiliki kurang dari 30 contoh, ketiganya digabung menjadi satu kelas induk aksi korporasi yang menggantikan ketiga kelas tersebut pada pelatihan dan evaluasi. Dengan begitu, tidak ada kelas induk yang berdiri sejajar dengan subkelasnya. Rekomendasi analis dan peringkat yang memiliki kurang dari 30 contoh digabung ke kelas lainnya. Lima kelas peristiwa lain (laporan keuangan, pergantian pengurus, perkara hukum dan sanksi, kebijakan dan regulasi, serta operasional) tidak digabung secara paksa. Jika contohnya kurang dari 30 pada data latih atau sangat jarang pada data uji, kelangkaannya dilaporkan sebagai batasan interpretasi Macro-F1 dan XAI. Aturan yang ditetapkan sebelum pelatihan ini mencegah penyesuaian kelas setelah hasil evaluasi diketahui.
+
+\paragraph*{Penetapan Alur Penggunaan LLM dalam Pelabelan.}
+Dari tiga alternatif peran LLM, dipilih alternatif ketiga. LLM hanya melabeli data latih di luar \emph{pipeline} prediksi dengan audit manusia, sedangkan 500 berita data uji dilabeli manusia secara mandiri tanpa pralabel atau saran LLM. Pemakaian LLM pada data latih didukung bukti bahwa pelabelan LLM dapat menekan biaya anotasi 50\% sampai 96\% \autocite{wang2021}, melampaui pekerja \emph{crowdsourcing} pada beberapa tugas \autocite{gilardi2023}, dan efektif untuk melatih \emph{supervised classifier} kecil \autocite{ding2023,tan2024,kargarzadeh2026}. Audit manusia tetap diperlukan karena kinerja LLM bervariasi antartugas \autocite{pangakis2023} dan di domain keuangan masih di bawah anotator ahli \autocite{aguda2024}.
+
+Pralabel LLM tidak dipakai pada data uji karena dua risiko, yaitu sirkularitas evaluasi dan \emph{anchoring bias}. Jika LLM yang sama melabeli data latih dan data uji, \emph{classifier} dapat memperoleh skor tinggi hanya karena meniru kesalahan sistematis LLM tersebut. Saran label LLM juga terbukti memengaruhi pemeriksa manusia. \textcite{choi2024} mencatat kenaikan $\kappa$ ahli dengan GPT-4 dari 0,439 menjadi 0,715 saat saran model ditampilkan, \textcite{wang2024chi} menemukan akurasi manusia turun ketika saran LLM keliru, dan \textcite{schroeder2025} menunjukkan bahwa label manusia berbantuan LLM sebagai \emph{ground truth} menaikkan estimasi F1 GPT-4 dari 0,47 menjadi 0,79. Pelabelan mandiri oleh manusia pada seluruh data uji menghilangkan kedua risiko tersebut. Alur ini dilengkapi mitigasi bias tiga lapis berikut.
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{Lapis 1: pemisahan sumber label data latih dan data uji.} LLM hanya melabeli data latih periode Agustus 2021 sampai Desember 2023 dengan target sekitar 2.000 sampai 3.000 berita, menyesuaikan hasil audit korpus. Model LLM tidak ditetapkan sejak proposal karena bukti komparatif pada berita keuangan berbahasa Indonesia masih terbatas. Satu model dipilih dari dua sampai tiga kandidat yang diuji pada sampel uji coba awal di luar data latih dan data uji emas, berdasarkan $\kappa$ tertinggi dan konsistensi pengulangan yang memadai \autocite{reiss2023,barrie2024}. Sebanyak 500 berita data uji dilabeli 100\% oleh manusia berdasarkan pedoman anotasi sebelas kelas tanpa pralabel atau saran LLM.
+  \item \textbf{Lapis 2: konsistensi keluaran LLM dan audit manusia pada data latih.} LLM terpilih dijalankan tiga kali pada \emph{temperature} rendah (sekitar 0,2) dengan \emph{voting} mayoritas \autocite{reiss2023,gilardi2023}. Berita dengan hasil \emph{voting} tidak bulat ditandai sebagai prioritas pemeriksaan manusia. Jika ketiga pengulangan menghasilkan tiga label berbeda, label akhir ditetapkan oleh pemeriksa manusia dan tidak dipilih acak \autocite{pangakis2023,li2023coannotating}. Kualitas label diaudit pada sampel acak terstratifikasi per kelas (sekitar 10\% sampai 15\% atau 20 sampai 30 berita per kelas), dengan estimasi akurasi keseluruhan yang dibobot ulang menurut proporsi kelas dan target $\kappa \ge 0{,}60$. Jika target tidak tercapai, \emph{prompt} atau pedoman diperbaiki sebelum pelabelan dilanjutkan. Kasus \emph{voting} tidak bulat diaudit dan dilaporkan terpisah agar tidak membiaskan estimasi akurasi.
+  \item \textbf{Lapis 3: deduplikasi, \emph{cross-fitting}, penguncian artefak, dan kendali anotator tunggal.} Teks dideduplikasi antara data latih, sampel uji coba awal, dan data uji emas agar berita serupa lintas portal tidak bocor ke data uji. Nama model, versi, \emph{prompt}, parameter, dan label final disimpan sebagai \emph{dataset} tetap. Fitur jenis peristiwa dari $C^*$ untuk seluruh 2.000 sampai 3.000 berita data latih berlabel LLM dibentuk melalui \emph{cross-fitting} agar kualitasnya setara dengan data uji. Berita di luar data latih tersebut, termasuk sisa berita 2021 sampai 2023 serta seluruh berita 2024 dan 2025, diprediksi dengan $C^*$ yang dilatih penuh. Keterbatasan pelabelan data uji oleh satu anotator dicatat terbuka dan dikendalikan dengan uji konsistensi diri (\emph{intra-annotator agreement}), misalnya dengan melabeli ulang 50 berita acak setelah jeda waktu.
+\end{enumerate}
+
+\paragraph*{Penetapan Metode Integrasi Representasi Isi Dokumen dan Lingkup Eksperimen.}
+Perbandingan proyeksi \emph{supervised} \emph{out-of-fold} dan reduksi dimensi \emph{unsupervised} dirangkum pada Tabel~\ref{tab:opsi-integrasi-teks}.
 
 \begin{table}[!htb]
   \centering
-  \begin{threeparttable}
-  \caption{Matriks skor berbobot pemilihan \emph{classifier} jenis peristiwa}
-  \label{tab:matriks-classifier}
+  \caption{Perbandingan metode integrasi representasi isi dokumen ke dalam model regresi}
+  \label{tab:opsi-integrasi-teks}
   \small
-  \begin{tabularx}{\textwidth}{| X | c | c | c | c |}
+  \setstretch{1}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{| p{2.7cm} | X | X |}
     \hline
-    \textbf{Kriteria} & \textbf{Bobot} & \textbf{A1} & \textbf{A2} & \textbf{A3} \\
+    \centering\arraybackslash\textbf{Aspek} & \centering\arraybackslash\textbf{Proyeksi \emph{supervised} \emph{out-of-fold} (terpilih)} & \centering\arraybackslash\textbf{Reduksi dimensi \emph{unsupervised}} \\
     \hline
-    K1. Kinerja klasifikasi berdasarkan literatur & 0,40 & 1 & 2 & 3 \\
+    Mekanisme & Regresi linear teregularisasi (Ridge, ElasticNet, atau Lasso) terhadap $CAR[0,+1]$ menghasilkan satu fitur \texttt{skor\_isi\_teks} & NMF atau SVD pada TF-IDF dan PCA pada IndoBERT menghasilkan $k$ komponen laten (misalnya 10 sampai 50) \\
     \hline
-    K2. Kemampuan memahami variasi kata dan konteks kalimat & 0,25 & 1 & 2 & 3 \\
+    Kesetaraan TF-IDF dan IndoBERT & Kerangka seragam menjadi satu kolom tanpa memilih $k$ & Pilihan $k$ arbitrer, dan NMF tidak berlaku untuk \emph{embedding} bernilai negatif \\
     \hline
-    K3. Kebutuhan data latih berlabel & 0,15 & 3 & 2 & 2 \\
+    Dampak pada Linear Regression & Hanya menambah satu parameter sehingga OLS tetap stabil & Menambah $k$ parameter yang memperbesar varians OLS dan dapat berkorelasi dengan fitur lain \\
     \hline
-    K4. Biaya komputasi & 0,10 & 3 & 3 & 1 \\
+    Kesesuaian dengan XAI & Kontribusi teks terbaca sebagai satu fitur sehingga PGI, PGU, Spearman, dan $\text{FA}@5$ tetap bermakna & Kontribusi teks terpecah ke banyak komponen tanpa arti langsung dan memperberat LIME \\
     \hline
-    K5. Transparansi cara kerja & 0,10 & 3 & 2 & 1 \\
+    Sensitivitas terhadap sinyal \emph{return} & Menyaring arah fitur teks yang berkaitan dengan $CAR[0,+1]$ & Cenderung menangkap varians teks dominan seperti sektor atau gaya portal \\
     \hline
-    \textbf{Skor total} & \textbf{1,00} & \textbf{1,70} & \textbf{2,10} & \textbf{2,45} \\
+    Kehilangan informasi semantik & Ratusan hingga ribuan dimensi dimampatkan menjadi satu skalar & $k$ dimensi varians teks lebih terjaga \\
+    \hline
+    Risiko kebocoran target & Dikendalikan dengan skema \emph{out-of-fold} \autocite{wolpert1992} dan \emph{fitting} hanya pada data latih & Tidak memakai target, tetapi tetap harus di-\emph{fit} hanya pada data latih \\
     \hline
   \end{tabularx}
-  \begin{tablenotes}
-    \small
-    \item A1: aturan kata kunci, A2: TF-IDF dengan Logistic Regression atau SVM, A3: IndoBERT yang di-\emph{fine-tune}.
-  \end{tablenotes}
-  \end{threeparttable}
 \end{table}
 
-Kriteria K1 diberi bobot terbesar karena label jenis peristiwa menjadi fitur utama bagi keempat model regresi. Kesalahan label akan terbawa ke dalam fitur dan dapat mengubah hasil perbandingan model maupun penjelasan XAI. Skor K1 untuk A3 dan A2 didasarkan pada kelima penelitian pada Tabel~\ref{tab:literatur-classifier}, yang seluruhnya menunjukkan kinerja IndoBERT lebih tinggi secara keseluruhan. A1 diberi skor terendah karena label dari aturan masih mengandung kesalahan \autocite{ratner2017}. Kriteria K2 diberi bobot kedua terbesar karena berita yang menggambarkan peristiwa yang sama dapat ditulis dengan kata-kata yang berbeda. A3 memperoleh skor tertinggi pada K2 karena representasi BERT memperhitungkan konteks di kiri dan kanan setiap kata \autocite{devlin2019}, sedangkan A2 memperlakukan kata secara terpisah dan A1 hanya mengenali kata yang sudah ditulis dalam aturan.
+Proyeksi \emph{supervised} \emph{out-of-fold} dipilih dengan empat pertimbangan. Pertama, Linear Regression sebagai pembanding utama Hipotesis H1 tetap stabil karena tidak perlu menampung $k$ parameter laten pada data dengan tingkat \emph{noise} yang tinggi. Kedua, kontribusi isi dokumen direpresentasikan pada satu fitur \texttt{skor\_isi\_teks}, seperti pendekatan SHAP pada \textcite{wu2025}. Jika teks dipecah menjadi puluhan komponen laten, peringkat kepentingan fitur akan dipenuhi komponen yang sulit diinterpretasikan dan waktu komputasi LIME meningkat tajam. Ketiga, pada data \emph{return} yang memiliki rasio sinyal terhadap \emph{noise} rendah, Ridge \autocite{hoerl1970}, Lasso \autocite{tibshirani1996}, atau ElasticNet \autocite{zou2005} lebih terarah dalam mengambil sinyal yang relevan dengan $CAR[0,+1]$ daripada reduksi \emph{unsupervised} yang mengikuti varians kosakata umum. Keempat, TF-IDF dan IndoBERT dapat dibandingkan secara adil tanpa memilih $k$ secara arbitrer, sedangkan NMF \autocite{lee2014} tidak dapat diterapkan langsung pada \emph{embedding} IndoBERT.
 
-Kriteria K3, K4, dan K5 diberi bobot lebih kecil. Pada K3, A2 dan A3 sama-sama membutuhkan data latih berlabel, sedangkan data latih tersebut tetap disusun dalam penelitian ini melalui pra-label aturan kata kunci yang dikoreksi manual. Pada K4, biaya komputasi A3 lebih tinggi, tetapi pelatihan dan pelabelan seluruh berita hanya dilakukan satu kali dan masih dapat dijalankan pada Google Colab sesuai KNF-06. Pada K5, cara kerja A3 paling sulit ditelusuri, tetapi penjelasan XAI dalam penelitian ini ditujukan pada model regresi. Keluaran \emph{classifier} tetap berupa kategori yang dapat dibaca manusia sesuai KNF-07, dan kualitasnya diukur langsung pada \emph{test set} menggunakan Macro-F1 (Subbab~\ref{subsec:metrik-klasifikasi}).
+Ada dua catatan teknis. Kritik \emph{anisotropy} pada \emph{mean pooling} BERT \autocite{reimers2019,li2020} berlaku untuk kemiripan kosinus \emph{unsupervised}. Pada proyeksi \emph{supervised}, bobot setiap dimensi dipelajari langsung terhadap target, dan \textcite{wu2025} menunjukkan pendekatan ini efektif. Penyederhanaan informasi semantik menjadi satu skalar tetap dicatat sebagai kompromi (Subbab~\ref{subsec:representasi-dokumen}). Untuk mencegah kebocoran target, \texttt{skor\_isi\_teks} pada data latih dibentuk secara \emph{out-of-fold} \autocite{wolpert1992} menurut blok waktu kontingu berdasarkan tanggal H0 (Subbab~\ref{subsec:rancangan-masukan}). Jenis penalti dan kekuatan regularisasi disetel dengan prosedur yang sama untuk TF-IDF dan IndoBERT berdasarkan MAE pada data validasi 2024. Untuk validasi, proyeksi di-\emph{fit} menggunakan data 2021 sampai 2023, lalu diterapkan pada data validasi 2024. Sebelum pengujian akhir, proyeksi di-\emph{fit} kembali menggunakan data 2021 sampai 2024 dan diterapkan pada data uji 2025 (Subbab~\ref{subsec:rancangan-masukan}).
 
-Berdasarkan matriks tersebut, A3 memperoleh skor total tertinggi, yaitu 2,45, diikuti A2 dengan skor 2,10 dan A1 dengan skor 1,70. Dari selisih skor pada Tabel~\ref{tab:matriks-classifier}, A3 unggul atas A2 selama jumlah bobot K1 dan K2 lebih besar daripada dua kali bobot K4 ditambah bobot K5. Pada penelitian ini, jumlah bobot K1 dan K2 adalah 0,65, sedangkan dua kali bobot K4 ditambah bobot K5 adalah 0,30. Hasil pemilihan dengan demikian bergantung pada keputusan untuk mengutamakan kualitas label, dan keputusan tersebut didasarkan pada peran label jenis peristiwa sebagai fitur utama model regresi. Dengan demikian, IndoBERT yang di-\emph{fine-tune} dipilih sebagai \emph{classifier} jenis peristiwa. Aturan kata kunci tetap digunakan, tetapi perannya terbatas pada pembuatan pra-label untuk data latih sebelum dikoreksi secara manual. Dataset topik keuangan pada Subbab~\ref{subsec:dataset-berlabel} dapat digunakan sebagai data pemanasan sebelum IndoBERT dilatih dengan data berita penelitian ini.
+Tiga keputusan lingkup eksperimen juga ditetapkan. Pertama, Eksperimen 2 tidak menyertakan \emph{baseline} tanpa representasi isi dokumen. Komponen yang dibandingkan langsung adalah $C^*$ dengan \texttt{skor\_isi\_teks} TF-IDF (Konfigurasi 2A) dan $C^*$ dengan \texttt{skor\_isi\_teks} IndoBERT (Konfigurasi 2B). Keputusan ini menjaga jumlah kombinasi eksperimen tetap terkendali, dengan konsekuensi bahwa penelitian ini tidak menguji nilai tambah representasi teks terhadap model yang hanya memakai label kategori, sebagaimana dicatat pada batasan di Bab~\ref{chap:pendahuluan}. Kedua, Eksperimen 3 menguji apakah konfigurasi tanpa fitur jenis peristiwa (Konfigurasi 3A dengan TF-IDF dan 3B dengan IndoBERT) justru lebih baik. Fitur sentimen IndoBERT tetap dipertahankan sebagai variabel kontrol dan berita pergerakan harga tetap disaring dengan $C^*$. Dengan begitu, sampel Eksperimen 2 dan 3 identik sehingga perbandingan model dengan \emph{bootstrap} berklaster dan uji McNemar sah dilakukan. Ketiga, perbandingan SHAP, LIME, dan \emph{permutation importance} difokuskan pada keempat model regresi dari satu konfigurasi terbaik, yaitu konfigurasi dengan rata-rata MAE keempat model terendah pada data validasi 2024 di antara 2A, 2B, 3A, dan 3B.
 
-\subsection{Solusi yang Dipilih}
-\label{subsec:solusi-terpilih}
+\paragraph*{Rangkuman Solusi yang Dipilih.}
+Seluruh keputusan desain dirangkum pada Tabel~\ref{tab:ringkasan-solusi} dan menjadi dasar perancangan pada Bab~\ref{chap:desain-konsep-solusi}.
 
-Hasil analisis pemilihan solusi dirangkum bersama komponen yang telah ditetapkan sebelumnya pada Tabel~\ref{tab:ringkasan-solusi}. Rangkuman ini menjadi dasar perancangan \emph{pipeline} penelitian pada Bab~\ref{chap:desain-konsep-solusi}.
-
-\begin{table}[!htb]
-  \centering
+\begingroup
+\small
+\setstretch{1}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{| p{2.9cm} | p{6.9cm} | p{2.7cm} |}
   \caption{Ringkasan komponen solusi}
-  \label{tab:ringkasan-solusi}
-  \small
-  \begin{tabularx}{\textwidth}{| l | X | l |}
-    \hline
-    \textbf{Komponen} & \textbf{Solusi} & \textbf{Dasar} \\
-    \hline
-    Target & $CAR[0,+1]$ dengan model dua faktor (IHSG dan indeks sektoral IDX-IC) & Subbab~\ref{sec:model-return} \\
-    \hline
-    Label \emph{test set} & 500 berita dilabeli LLM, lalu seluruhnya diverifikasi manual & Subbab~\ref{subsec:penggunaan-llm} \\
-    \hline
-    Label data latih & Pra-label aturan kata kunci yang dikoreksi manual & Subbab~\ref{subsec:klasifikasi-aturan} \\
-    \hline
-    \emph{Classifier} jenis peristiwa & IndoBERT yang di-\emph{fine-tune} & Subbab~\ref{subsec:penentuan-solusi} \\
-    \hline
-    Fitur sentimen & IndoBERT yang di-\emph{fine-tune} dengan dataset sentimen yang tersedia & Subbab~\ref{subsec:dataset-berlabel} \\
-    \hline
-    Model regresi & Linear Regression, Random Forest, XGBoost, dan LightGBM & Subbab~\ref{sec:model-regresi} \\
-    \hline
-    Metode XAI & SHAP, LIME, dan \emph{permutation importance} & Subbab~\ref{sec:xai} \\
-    \hline
-    Penggunaan LLM & Hanya untuk pelabelan awal \emph{test set}, tidak termasuk dalam \emph{pipeline} prediksi & Subbab~\ref{subsec:penggunaan-llm} \\
-    \hline
-  \end{tabularx}
-\end{table}
+  \label{tab:ringkasan-solusi} \\
+  \hline
+  \centering\arraybackslash\textbf{Komponen} & \centering\arraybackslash\textbf{Solusi} & \centering\arraybackslash\textbf{Dasar} \\
+  \hline
+  \endfirsthead
+  \hline
+  \centering\arraybackslash\textbf{Komponen} & \centering\arraybackslash\textbf{Solusi} & \centering\arraybackslash\textbf{Dasar} \\
+  \hline
+  \endhead
+  Target & $CAR[0,+1]$ dengan model dua faktor (IHSG dan indeks sektoral IDX-IC yang diresidualisasi terhadap IHSG), ditambah versi koreksi IHSG saja untuk kelas kebijakan dan regulasi & Subbab~\ref{sec:model-return} \\
+  \hline
+  Taksonomi jenis peristiwa & Sebelas kelas rancangan dengan aturan penggabungan untuk kelas dengan kurang dari 30 contoh, yang ditetapkan sebelum pelatihan & Subbab~\ref{subsec:analisis-penentuan-solusi} \\
+  \hline
+  Label data latih & LLM terpilih dari dua sampai tiga kandidat pada sampel uji coba awal, dijalankan pada berita Agustus 2021 sampai Desember 2023 (\emph{voting} tiga pengulangan) dengan audit sampel terstratifikasi oleh manusia & Subbab~\ref{subsec:analisis-penentuan-solusi} \\
+  \hline
+  Label data uji emas & 500 berita terstratifikasi 2021 sampai 2025 yang dilabeli 100\% oleh manusia tanpa pralabel atau saran LLM, dengan uji konsistensi diri anotator & Subbab~\ref{subsec:analisis-penentuan-solusi} \\
+  \hline
+  \emph{Classifier} jenis peristiwa & TF-IDF dengan SVM dan IndoBERT yang di-\emph{fine-tune} dibandingkan pada Eksperimen 1. Pemenangnya dikunci sebagai $C^*$ (prediksi periode latih melalui \emph{cross-fitting}) & Subbab~\ref{subsec:alternatif-solusi} \\
+  \hline
+  Representasi isi dokumen & TF-IDF dan IndoBERT pralatih (\emph{sliding-window chunking} dan \emph{mean pooling}), masing-masing diproyeksikan \emph{out-of-fold} menjadi \texttt{skor\_isi\_teks} & Subbab~\ref{subsec:analisis-penentuan-solusi} \\
+  \hline
+  Fitur sentimen & IndoBERT sentimen keuangan sebagai variabel kontrol pada Eksperimen 2 dan 3 & Subbab~\ref{subsec:indobert} dan \ref{subsec:dataset-berlabel} \\
+  \hline
+  Model regresi & Linear Regression, Random Forest, XGBoost, dan LightGBM (validasi 2024, uji satu kali 2025) & Subbab~\ref{sec:model-regresi} \\
+  \hline
+  Metode XAI & SHAP (TreeSHAP dan LinearSHAP), LIME, dan \emph{permutation importance} pada keempat model dari konfigurasi terbaik & Subbab~\ref{sec:xai} \\
+  \hline
+\end{longtable}
+\endgroup
